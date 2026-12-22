@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test étiquettes QR 30×17,5 mm – Tableau 2×13 – SmartQR AR</title>
+  <style>
+    @page { size: A4 landscape; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+    }
+    .toolbar p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+    .toolbar button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      background: #38bdf8;
+      color: #082f49;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ruler {
+      margin: 10px 0 22px;
+      font-size: 12px;
+      color: #334155;
+    }
+    .ruler-bar {
+      width: 50mm;
+      height: 6mm;
+      border: 0.4mm solid #0f172a;
+      border-top: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 1mm 0.5mm;
+      font-size: 2.8mm;
+      background: repeating-linear-gradient(
+        to right,
+        #0f172a 0,
+        #0f172a 0.25mm,
+        transparent 0.25mm,
+        transparent 10mm
+      );
+    }
+    .block {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      break-inside: avoid;
+    }
+    h2 { margin: 0 0 4px; font-size: 16px; }
+    h3 { margin: 12px 0 8px; font-size: 13px; color: #334155; }
+    .info { margin: 0 0 12px; font-size: 12px; color: #475569; }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: flex-start;
+    }
+    .label-wrap { display: flex; flex-direction: column; gap: 5px; }
+    .label-30x175 {
+      width: 30mm;
+      height: 17.5mm;
+      border: 0.35mm dashed #64748b;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .qr-box {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+    .qr-box svg, .din-qr svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .label-text {
+      flex: 1;
+      min-width: 0;
+      padding: 0 1.2mm;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      color: #000;
+    }
+    .label-text strong { font-size: 3.4mm; }
+    .label-text span { font-size: 2.1mm; color: #334155; }
+    .label-text small { font-size: 1.8mm; color: #64748b; margin-top: 0.8mm; }
+    .meta { font-size: 11px; color: #475569; }
+
+    /* Tableau électrique 2 rangées × 13 modules (17,5 mm × 30 mm par module) */
+    .din-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .din-row-block {
+      margin-bottom: 14px;
+    }
+    .din-rail {
+      display: flex;
+      flex-wrap: nowrap;
+      width: fit-content;
+      border: 0.6mm solid #1e293b;
+      border-radius: 3mm;
+      background: #e2e8f0;
+      padding: 2mm;
+      gap: 0.5mm;
+    }
+    .din-mod {
+      width: 17.5mm;
+      height: 30mm;
+      background: #fff;
+      border: 0.3mm solid #94a3b8;
+      border-top: 2mm solid #38bdf8;
+      border-radius: 1mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1mm 0.6mm 0.8mm;
+      flex-shrink: 0;
+    }
+    .din-diff { border-top-color: #ef4444; }
+    .din-power { border-top-color: #f97316; }
+    .din-socket { border-top-color: #3b82f6; }
+    .din-light { border-top-color: #eab308; }
+    .din-heat { border-top-color: #a855f7; }
+    .din-aux { border-top-color: #10b981; }
+    .din-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      line-height: 1.05;
+      width: 100%;
+    }
+    .din-emoji { font-size: 3.6mm; line-height: 1; margin-bottom: 0.4mm; }
+    .din-code { font-size: 2.3mm; color: #0f172a; }
+    .din-name {
+      font-size: 1.85mm;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .din-qr {
+      width: 15.8mm;
+      height: 15.8mm;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .block { border: none; padding: 0; margin-bottom: 8mm; }
+      .din-scroll { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>
+      <strong>Planche de test – Tableau électrique 2×13 & Étiquettes 30 × 17,5 mm</strong>
+      <p>Imprime en <strong>paysage à échelle 100 %</strong>, vérifie la règle de 50 mm, puis active le mode <strong>Rangée</strong> dans SmartQR AR.</p>
+    </div>
+    <button onclick="window.print()">Imprimer à 100 %</button>
+  </div>
+
+  <div class="ruler">
+    <div>Règle de calibration — doit mesurer exactement <strong>50 mm</strong> imprimée :</div>
+    <div class="ruler-bar"><span>0</span><span>50 mm</span></div>
+  </div>
+
+  <section class="block">
+    <h2>Tableau électrique complet — 2 rangées × 13 modules (17,5 × 30 mm / module)</h2>
+    <p class="info">
+      Chaque QR code encode une <strong>URL courte unique</strong> avec le paramètre <code>?r=1</code> ou <code>?r=2</code> pour tester le <strong>Mode Rangée</strong> et le <strong>regroupement automatique</strong> dans SmartQR AR.
+    </p>
+    <div class="din-scroll">
+      <div class="din-row-block">
+        <h3>Rangée 1 — Cuisine & Pièces de vie (ID 40A Type A)</h3>
+        <div class="din-rail">
+        <div class="din-mod din-diff" title="https://dom.fr/r1/01-id-a.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">🛡️</span>
+            <strong class="din-code">ID 40A</strong>
+            <span class="din-name">Type A</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h1m1 0h1m1 0h3m2 0h3m1 0h7M1 2.5h1m5 0h1m2 0h1m1 0h1m1 0h4m3 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h2m1 0h3m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h3m4 0h6m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m3 0h1m7 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h1m3 0h1m1 0h1m3 0h1M1 9.5h1m1 0h5m2 0h1m2 0h1m4 0h1m1 0h1m2 0h5M2 10.5h3m1 0h1m2 0h3m2 0h3m2 0h2m1 0h4m3 0h1M1 11.5h1m1 0h2m1 0h3m2 0h7m1 0h1m1 0h1M1 12.5h1m1 0h2m5 0h1m3 0h1m1 0h1m5 0h3m1 0h1m1 0h1M5 13.5h1m1 0h3m1 0h1m3 0h5m1 0h1m4 0h2M3 14.5h2m3 0h1m3 0h1m5 0h3m2 0h1m1 0h1m3 0h1M1 15.5h2m1 0h1m2 0h1m4 0h2m2 0h3m3 0h1m1 0h4M2 16.5h1m1 0h1m3 0h3m1 0h1m2 0h3m1 0h1m2 0h3m3 0h1M1 17.5h3m2 0h2m1 0h2m1 0h1m4 0h2m2 0h2m3 0h2M1 18.5h2m2 0h1m2 0h1m1 0h6m2 0h3m1 0h4m1 0h1m1 0h1M1 19.5h1m2 0h1m1 0h2m1 0h1m2 0h1m1 0h3m1 0h2m1 0h1m1 0h2m2 0h1M1 20.5h1m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m4 0h3m1 0h2m3 0h1M1 21.5h1m1 0h1m2 0h2m1 0h1m2 0h2m1 0h4m1 0h6m1 0h3M9 22.5h2m6 0h1m3 0h1m3 0h5M1 23.5h7m2 0h3m3 0h6m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h2m4 0h1m1 0h1m3 0h1m3 0h1m2 0h2M1 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h2m2 0h3m5 0h4M1 27.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h3m1 0h1m4 0h6M1 28.5h1m5 0h1m2 0h2m3 0h1m1 0h1m2 0h3m2 0h2m1 0h1M1 29.5h7m1 0h1m2 0h2m1 0h1m2 0h1m3 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-power" title="https://dom.fr/r1/02-plaque.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">🍳</span>
+            <strong class="din-code">C32</strong>
+            <span class="din-name">Plaque</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h1m2 0h2m1 0h1m1 0h4m1 0h7M1 2.5h1m5 0h1m2 0h1m1 0h1m1 0h4m5 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m5 0h4m2 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h2m1 0h2m5 0h3m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h2m3 0h2m1 0h1m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m5 0h3m3 0h1M1 9.5h1m1 0h5m3 0h1m5 0h2m1 0h1m2 0h5M2 10.5h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m4 0h1m1 0h4m3 0h1M1 11.5h1m2 0h1m1 0h3m1 0h7m2 0h1M1 12.5h2m2 0h1m2 0h2m2 0h1m1 0h1m5 0h1m1 0h3m1 0h1m1 0h1M1 13.5h1m1 0h3m1 0h2m1 0h1m2 0h1m1 0h4m2 0h1m4 0h2M1 14.5h1m2 0h1m3 0h3m6 0h1m2 0h1m2 0h1m1 0h1m3 0h1M3 15.5h2m2 0h2m2 0h1m4 0h2m4 0h1m1 0h4M2 16.5h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m3 0h1M1 17.5h1m5 0h1m2 0h1m2 0h1m3 0h2m2 0h2m3 0h2M1 18.5h1m7 0h2m1 0h1m1 0h2m3 0h2m1 0h4m1 0h1m1 0h1M1 19.5h1m3 0h3m2 0h2m2 0h3m4 0h1m1 0h2m2 0h1M1 20.5h1m1 0h1m8 0h3m2 0h1m2 0h2m1 0h2m3 0h1M1 21.5h1m1 0h1m1 0h5m2 0h2m1 0h1m2 0h8m1 0h3M9 22.5h2m2 0h1m3 0h3m1 0h1m3 0h5M1 23.5h7m2 0h2m1 0h1m2 0h3m1 0h2m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m2 0h1M1 25.5h1m1 0h3m1 0h1m1 0h4m5 0h1m2 0h5m1 0h1M1 26.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h4m5 0h4M1 27.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h5m3 0h6M1 28.5h1m5 0h1m4 0h1m6 0h4m2 0h2m1 0h1M1 29.5h7m1 0h1m1 0h4m1 0h3m3 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-power" title="https://dom.fr/r1/03-four.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">🔥</span>
+            <strong class="din-code">C20</strong>
+            <span class="din-name">Four</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m5 0h4m1 0h4m1 0h7M1 2.5h1m5 0h1m3 0h2m1 0h5m4 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m4 0h2m1 0h1m4 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m6 0h2m2 0h2m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m11 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h2m4 0h1m1 0h1m3 0h1M1 9.5h1m1 0h5m2 0h2m1 0h1m4 0h1m1 0h1m2 0h5M1 10.5h1m1 0h1m2 0h1m5 0h1m1 0h3m3 0h1m1 0h4m3 0h1M2 11.5h3m1 0h14m1 0h1M1 12.5h2m1 0h1m3 0h1m3 0h3m1 0h1m2 0h2m1 0h3m1 0h1m1 0h1M1 13.5h1m1 0h1m2 0h3m2 0h1m3 0h5m1 0h1m4 0h2M4 14.5h2m2 0h2m1 0h1m6 0h3m2 0h1m1 0h1m3 0h1M2 15.5h1m2 0h3m3 0h1m1 0h1m2 0h3m3 0h1m1 0h4M1 16.5h4m1 0h1m1 0h3m2 0h1m1 0h3m1 0h1m2 0h3m3 0h1M1 17.5h1m1 0h1m3 0h1m1 0h2m1 0h1m4 0h2m2 0h2m3 0h2M1 18.5h3m4 0h3m1 0h1m1 0h2m2 0h3m1 0h4m1 0h1m1 0h1M1 19.5h1m2 0h8m2 0h3m1 0h2m1 0h1m1 0h2m2 0h1M1 20.5h1m1 0h1m4 0h1m1 0h1m1 0h1m1 0h1m4 0h3m1 0h2m3 0h1M1 21.5h1m3 0h1m1 0h1m1 0h1m2 0h1m2 0h4m1 0h6m1 0h3M9 22.5h1m7 0h1m3 0h1m3 0h5M1 23.5h7m2 0h1m2 0h1m2 0h6m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h1m2 0h2m1 0h1m1 0h1m3 0h1m3 0h1m2 0h2M1 25.5h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h2m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h1m5 0h1m2 0h3m5 0h4M1 27.5h1m1 0h3m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m4 0h6M1 28.5h1m5 0h1m2 0h2m3 0h1m1 0h1m2 0h3m2 0h2m1 0h1M1 29.5h7m1 0h1m2 0h2m1 0h1m2 0h1m3 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-power" title="https://dom.fr/r1/04-lv.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">🍽️</span>
+            <strong class="din-code">C20</strong>
+            <span class="din-name">Lave-vaiss.</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m1 0h1m4 0h3m3 0h2m1 0h7M1 2.5h1m5 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m5 0h1m3 0h1m2 0h2m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h2m1 0h3m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m2 0h2m3 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m2 0h1m1 0h3m1 0h6m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m6 0h3M1 9.5h1m1 0h2m1 0h3m2 0h4m1 0h1m1 0h2m3 0h1m2 0h1m1 0h2M3 10.5h1m2 0h1m1 0h2m1 0h1m2 0h3m1 0h3m1 0h4m3 0h1M1 11.5h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h2m2 0h1m3 0h2m1 0h2m1 0h2M4 12.5h3m2 0h2m2 0h1m3 0h1m2 0h2m2 0h2m3 0h1M2 13.5h3m2 0h1m1 0h1m2 0h1m2 0h2m1 0h1m2 0h1m4 0h2M1 14.5h1m11 0h1m1 0h1m1 0h8m2 0h3M1 15.5h1m3 0h1m1 0h4m1 0h3m1 0h3m1 0h1m2 0h2m2 0h3M1 16.5h1m3 0h2m1 0h1m3 0h1m2 0h1m1 0h1m4 0h3m3 0h1M2 17.5h1m1 0h1m2 0h2m1 0h2m3 0h2m2 0h1m4 0h3m1 0h1M2 18.5h2m2 0h1m2 0h1m2 0h2m1 0h1m1 0h2m5 0h1m1 0h3M1 19.5h1m3 0h1m1 0h1m1 0h3m2 0h5m2 0h1m1 0h2m2 0h1M3 20.5h3m2 0h1m1 0h1m3 0h2m2 0h3m1 0h2m1 0h1m1 0h1M2 21.5h1m1 0h1m1 0h5m3 0h2m2 0h2m1 0h7M9 22.5h1m8 0h2m1 0h1m3 0h5M1 23.5h7m1 0h4m2 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1M1 24.5h1m5 0h1m1 0h1m4 0h2m4 0h2m3 0h2m2 0h1M1 25.5h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h3m1 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h3m4 0h1m2 0h4m1 0h3m2 0h1M1 27.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h4m1 0h1m1 0h1m2 0h1m1 0h1M1 28.5h1m5 0h1m3 0h1m8 0h3m2 0h2m1 0h1M1 29.5h7m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-power" title="https://dom.fr/r1/05-ll.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">🧺</span>
+            <strong class="din-code">C20</strong>
+            <span class="din-name">Lave-linge</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m3 0h6m1 0h4m1 0h7M1 2.5h1m5 0h1m2 0h2m2 0h4m5 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h2m1 0h3m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h2m1 0h2m2 0h6m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m2 0h1m5 0h1m2 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h4m2 0h1m1 0h1m1 0h1m1 0h1M1 9.5h1m1 0h5m5 0h1m3 0h2m1 0h1m2 0h5M2 10.5h2m1 0h1m4 0h7m1 0h3m1 0h4m3 0h1M3 11.5h1m2 0h2m2 0h2m2 0h6m1 0h1M1 12.5h1m1 0h2m1 0h1m2 0h1m1 0h4m1 0h1m2 0h1m1 0h4m1 0h1m1 0h1M5 13.5h1m1 0h1m1 0h2m4 0h2m1 0h1m2 0h1m4 0h2M1 14.5h1m10 0h1m3 0h2m2 0h1m2 0h1m1 0h1m3 0h1M1 15.5h1m2 0h2m1 0h4m1 0h1m5 0h2m2 0h1m1 0h4M1 16.5h1m2 0h3m1 0h2m1 0h1m3 0h1m1 0h1m4 0h3m3 0h1M1 17.5h1m1 0h5m10 0h1m2 0h2m3 0h2M1 18.5h2m1 0h1m6 0h2m1 0h3m1 0h3m1 0h4m1 0h1m1 0h1M1 19.5h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h5m2 0h1m1 0h2m2 0h1M1 20.5h1m3 0h1m2 0h1m3 0h1m1 0h1m1 0h1m3 0h2m1 0h2m3 0h1M1 21.5h1m1 0h2m1 0h6m1 0h1m1 0h4m1 0h6m1 0h3M9 22.5h1m1 0h1m6 0h2m1 0h1m3 0h5M1 23.5h7m2 0h2m4 0h3m1 0h2m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h5m1 0h3m1 0h1m1 0h1m3 0h1m2 0h1M1 25.5h1m1 0h3m1 0h1m1 0h5m3 0h3m1 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m5 0h4M1 27.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m4 0h6M1 28.5h1m5 0h1m5 0h1m6 0h3m2 0h2m1 0h1M1 29.5h7m1 0h1m4 0h5m3 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-power" title="https://dom.fr/r1/06-sl.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">💨</span>
+            <strong class="din-code">C20</strong>
+            <span class="din-name">Sèche-linge</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m1 0h1m1 0h2m1 0h3m1 0h4m1 0h7M1 2.5h1m5 0h1m1 0h3m2 0h1m2 0h3m3 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h1m5 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h2m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m2 0h4m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m3 0h1m2 0h1m1 0h6m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h5m2 0h3M1 9.5h1m1 0h2m1 0h3m1 0h1m3 0h1m1 0h1m1 0h2m3 0h1m2 0h1m1 0h2M1 10.5h1m1 0h1m2 0h1m3 0h2m2 0h3m1 0h3m1 0h4m3 0h1M1 11.5h1m1 0h3m1 0h1m1 0h2m3 0h1m2 0h1m3 0h2m1 0h2m1 0h2M3 12.5h1m2 0h1m1 0h1m2 0h1m5 0h1m3 0h1m2 0h2m3 0h1M1 13.5h2m2 0h4m1 0h1m1 0h1m2 0h2m1 0h1m2 0h1m4 0h2M1 14.5h1m1 0h3m3 0h1m1 0h2m2 0h1m1 0h8m2 0h3M1 15.5h2m1 0h2m1 0h1m1 0h2m1 0h3m1 0h3m1 0h1m2 0h2m2 0h3M1 16.5h4m4 0h1m1 0h2m2 0h1m1 0h1m4 0h3m3 0h1M7 17.5h1m1 0h3m3 0h2m2 0h1m4 0h3m1 0h1M3 18.5h4m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m5 0h1m1 0h3M1 19.5h1m3 0h1m1 0h4m1 0h1m1 0h5m2 0h1m1 0h2m2 0h1M3 20.5h1m1 0h1m2 0h2m1 0h2m1 0h2m2 0h3m1 0h2m1 0h1m1 0h1M2 21.5h2m1 0h3m2 0h1m1 0h1m1 0h2m2 0h2m1 0h7M9 22.5h1m1 0h1m6 0h2m1 0h1m3 0h5M1 23.5h7m1 0h2m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1M1 24.5h1m5 0h1m1 0h1m4 0h2m4 0h2m3 0h2m2 0h1M1 25.5h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h3m1 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h1m2 0h4m1 0h3m2 0h1M1 27.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h4m1 0h1m1 0h1m2 0h1m1 0h1M1 28.5h1m5 0h1m3 0h1m3 0h1m4 0h3m2 0h2m1 0h1M1 29.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-socket" title="https://dom.fr/r1/07-frigo.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">🧊</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Frigo</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m8 0h2m2 0h2m1 0h7M1 2.5h1m5 0h1m2 0h1m2 0h1m4 0h2m3 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m8 0h1m4 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h4m1 0h3m1 0h4m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h1m1 0h5m1 0h1m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h3m1 0h2m1 0h1m4 0h1M1 9.5h1m1 0h5m2 0h2m3 0h4m1 0h1m2 0h5M2 10.5h1m2 0h1m2 0h1m3 0h1m6 0h2m1 0h4m3 0h1M1 11.5h1m2 0h1m1 0h2m1 0h2m2 0h1m2 0h3m2 0h1M2 12.5h3m1 0h1m1 0h2m3 0h1m1 0h3m2 0h5m1 0h1m1 0h1M3 13.5h1m3 0h1m1 0h3m5 0h2m2 0h1m4 0h2M4 14.5h1m4 0h2m1 0h1m1 0h2m2 0h3m2 0h1m1 0h1m3 0h1M2 15.5h1m1 0h1m1 0h3m3 0h5m1 0h1m3 0h1m1 0h4M2 16.5h2m1 0h2m1 0h7m7 0h3m3 0h1M1 17.5h2m1 0h2m1 0h2m2 0h2m2 0h5m1 0h2m3 0h2M1 18.5h1m1 0h1m1 0h2m1 0h1m4 0h1m3 0h4m1 0h4m1 0h1m1 0h1M1 19.5h1m3 0h1m1 0h2m1 0h2m4 0h3m2 0h1m1 0h2m2 0h1M1 20.5h1m1 0h1m5 0h2m1 0h2m1 0h1m1 0h1m1 0h3m1 0h2m3 0h1M1 21.5h1m1 0h1m2 0h2m4 0h1m4 0h2m1 0h6m1 0h3M9 22.5h1m3 0h3m2 0h2m1 0h1m3 0h5M1 23.5h7m2 0h3m1 0h3m1 0h4m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m3 0h1m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h1m2 0h1m5 0h4M1 27.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h4m3 0h6M1 28.5h1m5 0h1m2 0h1m1 0h1m1 0h2m1 0h1m2 0h3m2 0h2m1 0h1M1 29.5h7m1 0h2m1 0h2m1 0h1m2 0h1m3 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-socket" title="https://dom.fr/r1/08-cuis1.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">🔌</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Cuisine 1</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h1m2 0h1m1 0h1m4 0h1m2 0h7M1 2.5h1m5 0h1m1 0h3m2 0h1m3 0h4m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m3 0h1m4 0h1m3 0h2m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m2 0h3m1 0h1m4 0h2m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h2m3 0h1m2 0h4m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m2 0h2m1 0h1m1 0h4m1 0h2m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 8.5h1m1 0h2m2 0h1m1 0h4M1 9.5h1m1 0h1m1 0h1m1 0h1m2 0h2m6 0h1m1 0h2m3 0h1m2 0h1M2 10.5h4m6 0h3m3 0h2m2 0h2m2 0h1m2 0h1M2 11.5h6m5 0h1m1 0h1m2 0h2m1 0h3m3 0h3M1 12.5h1m1 0h1m7 0h2m1 0h7m1 0h2m1 0h1m2 0h1M1 13.5h1m1 0h2m2 0h1m1 0h1m5 0h2m1 0h3m1 0h2m2 0h1m1 0h2M2 14.5h1m1 0h1m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2m3 0h2m1 0h1m2 0h1M1 15.5h2m1 0h1m2 0h2m1 0h2m2 0h1m2 0h1m1 0h1m1 0h1m1 0h4m1 0h2M2 16.5h2m2 0h1m2 0h1m2 0h1m5 0h3m1 0h2m1 0h2m1 0h1M1 17.5h1m2 0h2m1 0h2m4 0h1m4 0h2m3 0h1m2 0h1m1 0h2M5 18.5h2m1 0h2m1 0h1m1 0h2m2 0h1m4 0h2m2 0h2m1 0h1M1 19.5h1m1 0h2m2 0h2m2 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m3 0h2M2 20.5h1m1 0h2m3 0h1m4 0h2m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1M1 21.5h1m1 0h1m1 0h3m7 0h2m1 0h1m1 0h6M9 22.5h3m3 0h1m4 0h2m3 0h1m1 0h3M1 23.5h7m2 0h2m1 0h2m2 0h5m1 0h1m1 0h2m1 0h2M1 24.5h1m5 0h1m2 0h1m6 0h2m1 0h2m3 0h2m2 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h3m2 0h5m3 0h1M1 26.5h1m1 0h3m1 0h1m5 0h1m3 0h3m4 0h2m1 0h3M1 27.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m2 0h2m1 0h2m1 0h3m2 0h1M1 28.5h1m5 0h1m3 0h2m4 0h3m1 0h2m1 0h1m3 0h1M1 29.5h7m1 0h1m2 0h2m1 0h4m2 0h1m2 0h2m2 0h2"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-socket" title="https://dom.fr/r1/09-cuis2.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">☕</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Cuisine 2</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m6 0h3m1 0h1m4 0h7M1 2.5h1m5 0h1m1 0h1m1 0h1m1 0h1m2 0h1m4 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m5 0h4m2 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m6 0h3m1 0h4m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m2 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m2 0h1m1 0h1m6 0h1M1 9.5h1m5 0h1m1 0h1m1 0h3m1 0h4m1 0h1m1 0h2m2 0h3M3 10.5h1m2 0h1m1 0h1m2 0h2m2 0h3m2 0h2m2 0h2m1 0h2M1 11.5h2m1 0h1m1 0h2m2 0h1m2 0h1m2 0h4m1 0h1M2 12.5h1m1 0h2m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m5 0h2m1 0h1M1 13.5h1m2 0h2m1 0h9m3 0h1m3 0h2m4 0h1M1 14.5h1m1 0h1m4 0h1m1 0h2m1 0h4m3 0h1m1 0h2m1 0h1m2 0h2M4 15.5h1m1 0h6m2 0h3m1 0h2m2 0h1m1 0h4M1 16.5h1m1 0h3m2 0h1m2 0h2m1 0h4m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1M1 17.5h1m3 0h1m1 0h1m7 0h5m1 0h2m3 0h2M1 18.5h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h5m2 0h3m1 0h3M1 19.5h4m2 0h1m6 0h3m3 0h1m5 0h1m2 0h1M1 20.5h1m3 0h1m4 0h1m1 0h1m2 0h3m1 0h6M1 21.5h1m2 0h5m8 0h2m1 0h6m1 0h3M9 22.5h2m3 0h1m1 0h4m1 0h1m3 0h2M1 23.5h7m6 0h3m1 0h4m1 0h1m1 0h3M1 24.5h1m5 0h1m2 0h2m1 0h2m1 0h2m1 0h1m1 0h1m3 0h1m2 0h2M1 25.5h1m1 0h3m1 0h1m2 0h1m3 0h1m2 0h1m2 0h7m1 0h2M1 26.5h1m1 0h3m1 0h1m2 0h1m1 0h2m2 0h2m2 0h1m1 0h1m3 0h2m1 0h1M1 27.5h1m1 0h3m1 0h1m3 0h2m2 0h5m3 0h6M1 28.5h1m5 0h1m2 0h3m1 0h1m1 0h1m3 0h1m2 0h1m1 0h3m1 0h1M1 29.5h7m1 0h1m1 0h3m4 0h1m3 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-light" title="https://dom.fr/r1/10-ecl-c.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">💡</span>
+            <strong class="din-code">C10</strong>
+            <span class="din-name">Écl. Cuis.</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m4 0h2m2 0h2m1 0h3m1 0h7M1 2.5h1m5 0h1m3 0h1m6 0h2m1 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m3 0h1m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m4 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h4m1 0h3m1 0h4m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m2 0h6m3 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1M1 9.5h1m1 0h5m4 0h2m1 0h6m2 0h5M1 10.5h3m4 0h2m1 0h2m5 0h3m1 0h4m3 0h1M1 11.5h1m1 0h1m2 0h5m5 0h2M1 12.5h1m3 0h2m1 0h1m2 0h3m1 0h3m4 0h3m1 0h1m1 0h1M1 13.5h1m2 0h1m2 0h1m4 0h1m4 0h2m2 0h1m4 0h2M2 14.5h5m1 0h8m3 0h2m2 0h1m1 0h1m3 0h1M6 15.5h2m1 0h3m1 0h4m1 0h2m1 0h2m1 0h4M4 16.5h1m1 0h1m4 0h4m7 0h3m3 0h1M2 17.5h2m1 0h4m1 0h1m1 0h1m2 0h5m1 0h2m3 0h2M1 18.5h2m2 0h1m2 0h1m1 0h4m3 0h4m1 0h4m1 0h1m1 0h1M1 19.5h1m1 0h3m1 0h2m2 0h1m4 0h3m2 0h1m1 0h2m2 0h1M1 20.5h1m1 0h2m1 0h1m4 0h1m3 0h1m1 0h1m1 0h3m1 0h2m3 0h1M1 21.5h1m1 0h3m1 0h2m1 0h3m4 0h2m1 0h6m1 0h3M9 22.5h7m2 0h2m1 0h1m3 0h5M1 23.5h7m2 0h1m3 0h3m1 0h4m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h2m3 0h1m2 0h1m1 0h1m1 0h1m3 0h1m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h1m1 0h4m2 0h1m2 0h1m5 0h4M1 27.5h1m1 0h3m1 0h1m1 0h4m3 0h4m3 0h6M1 28.5h1m5 0h1m2 0h2m3 0h1m1 0h1m2 0h3m2 0h2m1 0h1M1 29.5h7m1 0h2m1 0h2m4 0h1m3 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-light" title="https://dom.fr/r1/11-ecl-s.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">💡</span>
+            <strong class="din-code">C10</strong>
+            <span class="din-name">Écl. Salon</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h1m4 0h1m3 0h2m2 0h7M1 2.5h1m5 0h1m2 0h2m1 0h1m3 0h1m3 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m3 0h2m2 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m4 0h2m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m3 0h1m1 0h1m4 0h2m3 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m3 0h1m2 0h2m1 0h2m2 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 8.5h3m1 0h3m2 0h1M1 9.5h1m2 0h1m1 0h2m1 0h2m1 0h1m2 0h1m3 0h2m1 0h1m1 0h1M1 10.5h1m6 0h3m3 0h1m7 0h2m2 0h1m2 0h1M1 11.5h1m1 0h5m2 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m3 0h3M2 12.5h2m1 0h1m2 0h1m4 0h2m1 0h2m1 0h7m1 0h2M2 13.5h1m3 0h3m2 0h2m2 0h2m1 0h1m3 0h2m2 0h1m1 0h2M3 14.5h1m1 0h1m2 0h3m2 0h3m1 0h4m3 0h1M1 15.5h3m1 0h1m1 0h1m2 0h2m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h5M3 16.5h1m2 0h1m1 0h1m1 0h1m1 0h1m5 0h3m1 0h2m1 0h2m1 0h1M1 17.5h2m4 0h3m4 0h1m2 0h4m7 0h1M2 18.5h1m5 0h4m2 0h2m1 0h2m2 0h4m1 0h1m2 0h1M1 19.5h1m1 0h2m2 0h1m1 0h2m1 0h1m2 0h1m2 0h1m3 0h1m1 0h1m3 0h2M3 20.5h3m5 0h2m2 0h1m2 0h1m1 0h2m3 0h1m2 0h2M1 21.5h1m5 0h1m2 0h3m3 0h1m3 0h6m1 0h1M9 22.5h2m4 0h1m4 0h2m3 0h1m1 0h3M1 23.5h7m2 0h4m4 0h2m1 0h1m1 0h1m1 0h1m2 0h1M1 24.5h1m5 0h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m3 0h3m1 0h1M1 25.5h1m1 0h3m1 0h1m2 0h1m2 0h1m2 0h3m2 0h5m3 0h1M1 26.5h1m1 0h3m1 0h1m1 0h3m6 0h3m2 0h6M1 27.5h1m1 0h3m1 0h1m3 0h2m1 0h2m3 0h1m2 0h1m2 0h3m1 0h1M1 28.5h1m5 0h1m5 0h3m1 0h3m1 0h2m1 0h1m3 0h1M1 29.5h7m1 0h2m3 0h3m1 0h1m1 0h2m1 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-aux" title="https://dom.fr/r1/12-vmc.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">🌀</span>
+            <strong class="din-code">C2</strong>
+            <span class="din-name">VMC</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h3m3 0h6m1 0h7M1 2.5h1m5 0h1m2 0h1m1 0h1m10 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m2 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h3m2 0h3m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h2m2 0h7m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h2m1 0h1m1 0h1m1 0h1m4 0h1M1 9.5h1m1 0h5m2 0h1m2 0h1m1 0h2m1 0h3m2 0h5M1 10.5h1m1 0h1m1 0h2m1 0h1m4 0h1m2 0h5m1 0h4m3 0h1M4 11.5h2m1 0h3m1 0h2m5 0h1M1 12.5h2m1 0h1m3 0h1m6 0h1m1 0h1m1 0h2m1 0h3m1 0h1m1 0h1M1 13.5h1m1 0h3m1 0h1m1 0h2m1 0h2m4 0h1m2 0h1m4 0h2M1 14.5h1m1 0h1m4 0h4m1 0h4m1 0h3m2 0h1m1 0h1m3 0h1M2 15.5h2m1 0h1m1 0h2m5 0h6m1 0h2m1 0h4M3 16.5h1m1 0h2m7 0h1m1 0h1m2 0h1m2 0h3m3 0h1M2 17.5h3m1 0h3m1 0h1m2 0h1m1 0h4m2 0h2m3 0h2M1 18.5h1m1 0h3m3 0h3m8 0h1m1 0h4m1 0h1m1 0h1M1 19.5h1m5 0h1m2 0h1m1 0h2m2 0h4m1 0h1m1 0h2m2 0h1M1 20.5h1m2 0h1m1 0h1m2 0h2m1 0h2m1 0h3m2 0h2m1 0h2m3 0h1M1 21.5h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m3 0h2m1 0h6m1 0h3M9 22.5h2m2 0h3m2 0h2m1 0h1m3 0h5M1 23.5h7m3 0h6m1 0h1m1 0h2m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h2m1 0h3m6 0h1m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h4m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m5 0h4m5 0h4M1 27.5h1m1 0h3m1 0h1m1 0h1m2 0h2m2 0h3m4 0h6M1 28.5h1m5 0h1m2 0h1m1 0h1m4 0h1m1 0h4m2 0h2m1 0h1M1 29.5h7m1 0h1m1 0h5m1 0h3m2 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-aux" title="https://dom.fr/r1/13-sonn.json?r=1">
+          <div class="din-head">
+            <span class="din-emoji">🔔</span>
+            <strong class="din-code">C2</strong>
+            <span class="din-name">Sonnette</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m1 0h1m2 0h1m5 0h2m3 0h7M1 2.5h1m5 0h1m3 0h1m1 0h1m3 0h2m1 0h1m2 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m2 0h1m3 0h1m1 0h5m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h7m1 0h3m3 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h1m2 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h4m2 0h1m2 0h1m2 0h1M1 9.5h1m3 0h1m1 0h5m1 0h4m1 0h1m2 0h6m2 0h1M1 10.5h2m3 0h1m2 0h2m2 0h1m4 0h2m1 0h1m1 0h7M3 11.5h5m1 0h1m2 0h1m1 0h3m2 0h1m1 0h1m1 0h3m3 0h1M6 12.5h1m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h2M2 13.5h1m1 0h1m1 0h3m1 0h3m1 0h1m2 0h4m1 0h1m5 0h1M1 14.5h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h5m1 0h2m1 0h3m1 0h5M4 15.5h6m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m2 0h2m1 0h1M4 16.5h1m5 0h3m2 0h2m1 0h1m3 0h1m2 0h1m2 0h2M1 17.5h1m3 0h1m1 0h2m2 0h1m1 0h6m1 0h1m7 0h1M1 18.5h1m3 0h2m2 0h5m2 0h1m1 0h2m1 0h1m1 0h4m1 0h2M5 19.5h5m3 0h5m3 0h1m3 0h1m1 0h1m1 0h1M3 20.5h1m2 0h1m1 0h1m1 0h1m2 0h2m2 0h2m1 0h2m3 0h1m2 0h2M1 21.5h3m2 0h3m2 0h4m2 0h2m2 0h6m2 0h1M9 22.5h1m1 0h1m2 0h4m2 0h2m3 0h1m3 0h1M1 23.5h7m1 0h4m3 0h1m3 0h2m1 0h1m1 0h3m1 0h1M1 24.5h1m5 0h1m3 0h2m2 0h1m2 0h2m1 0h1m3 0h1m2 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m4 0h5m1 0h7M1 26.5h1m1 0h3m1 0h1m2 0h1m5 0h1m1 0h2m1 0h2m6 0h1M1 27.5h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h2m1 0h1m6 0h4M1 28.5h1m5 0h1m4 0h3m3 0h7m1 0h1m1 0h2M1 29.5h7m1 0h3m4 0h1m1 0h1m1 0h2m1 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      </div>
+      </div>
+    
+      <div class="din-row-block">
+        <h3>Rangée 2 — Chambres, SdB & Chauffage (ID 40A Type AC)</h3>
+        <div class="din-rail">
+        <div class="din-mod din-diff" title="https://dom.fr/r2/01-id-ac.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">🛡️</span>
+            <strong class="din-code">ID 40A</strong>
+            <span class="din-name">Type AC</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m1 0h1m1 0h6m1 0h2m3 0h7M1 2.5h1m5 0h1m1 0h1m4 0h3m3 0h1m2 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m3 0h2m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m5 0h1m1 0h7m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m3 0h1m2 0h2m1 0h2m2 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 8.5h2m1 0h1m1 0h2m3 0h1M1 9.5h1m2 0h7m1 0h1m1 0h3m1 0h1m3 0h1m2 0h1m1 0h3M1 10.5h1m1 0h2m1 0h1m1 0h3m4 0h3m1 0h3m2 0h2m1 0h2M2 11.5h4m1 0h1m1 0h1m3 0h1m1 0h5m4 0h1m2 0h1M5 12.5h1m3 0h1m2 0h2m1 0h1m2 0h1m7 0h1m2 0h1M2 13.5h2m3 0h2m1 0h2m1 0h3m4 0h1m2 0h2m4 0h1M4 14.5h3m1 0h6m2 0h1m2 0h1m1 0h3m1 0h5M2 15.5h1m1 0h1m2 0h3m2 0h2m1 0h6m1 0h4m1 0h1m1 0h1M1 16.5h1m2 0h2m2 0h1m1 0h3m1 0h4m3 0h1m2 0h1m2 0h1m1 0h1M1 17.5h2m1 0h6m3 0h1m2 0h2m1 0h1m2 0h1m1 0h1m1 0h1M1 18.5h1m2 0h1m4 0h1m1 0h3m2 0h1m2 0h2m4 0h1m1 0h2M1 19.5h3m3 0h1m1 0h1m1 0h1m1 0h4m3 0h1m5 0h1m2 0h1M1 20.5h3m4 0h5m1 0h1m1 0h2m1 0h1m2 0h3m1 0h2M1 21.5h2m1 0h2m1 0h2m3 0h1m1 0h1m3 0h1m2 0h8M9 22.5h2m3 0h1m1 0h4m1 0h1m3 0h2M1 23.5h7m1 0h3m1 0h2m1 0h1m2 0h3m1 0h1m1 0h2M1 24.5h1m5 0h1m1 0h1m2 0h3m1 0h1m1 0h2m1 0h1m3 0h1m2 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m3 0h2m2 0h1m2 0h7m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h3m1 0h5m2 0h1m1 0h1m6 0h1M1 27.5h1m1 0h3m1 0h1m2 0h4m2 0h1m1 0h3m3 0h2m1 0h3M1 28.5h1m5 0h1m2 0h1m1 0h3m1 0h1m3 0h1m2 0h1m1 0h3m1 0h1M1 29.5h7m1 0h3m2 0h2m5 0h3m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-socket" title="https://dom.fr/r2/02-salon.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">🔌</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Salon</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h1m1 0h1m3 0h2m1 0h3m1 0h7M1 2.5h1m5 0h1m2 0h2m7 0h1m1 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h4m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m7 0h1m2 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m1 0h4m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h2m1 0h3m4 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h2m2 0h2m4 0h1m1 0h1M1 9.5h1m1 0h5m3 0h1m1 0h1m1 0h4m1 0h1m2 0h5M1 10.5h2m3 0h1m1 0h1m1 0h2m6 0h3m1 0h4m3 0h1M2 11.5h2m2 0h3m3 0h1m3 0h3M3 12.5h2m3 0h1m1 0h1m1 0h1m2 0h3m2 0h1m1 0h3m1 0h1m1 0h1M2 13.5h2m3 0h1m9 0h2m2 0h1m4 0h2M1 14.5h2m3 0h1m1 0h1m1 0h3m1 0h2m2 0h3m2 0h1m1 0h1m3 0h1M1 15.5h2m1 0h1m1 0h3m4 0h4m1 0h1m3 0h1m1 0h4M6 16.5h1m1 0h1m5 0h1m4 0h1m2 0h3m3 0h1M1 17.5h1m2 0h4m2 0h2m3 0h5m1 0h2m3 0h2M1 18.5h1m2 0h3m1 0h4m1 0h1m3 0h4m1 0h4m1 0h1m1 0h1M1 19.5h1m3 0h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h1m1 0h2m2 0h1M1 20.5h1m2 0h3m1 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h2m3 0h1M1 21.5h1m3 0h3m2 0h4m3 0h2m1 0h6m1 0h3M9 22.5h1m4 0h2m2 0h2m1 0h1m3 0h5M1 23.5h7m2 0h1m2 0h4m1 0h4m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h1m4 0h1m2 0h1m1 0h1m1 0h1m3 0h1m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m2 0h1m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m3 0h1m4 0h4M1 27.5h1m1 0h3m1 0h1m1 0h2m5 0h4m3 0h6M1 28.5h1m5 0h1m5 0h1m3 0h1m2 0h3m2 0h2m1 0h1M1 29.5h7m1 0h1m1 0h1m6 0h1m3 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-socket" title="https://dom.fr/r2/03-ch1.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">🛏️</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Chambre 1</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h1m2 0h1m2 0h6m1 0h7M1 2.5h1m5 0h1m2 0h1m8 0h1m1 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h4m4 0h3m3 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m3 0h2m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h1m2 0h4m1 0h1m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h4m1 0h1m4 0h1M1 9.5h1m1 0h5m5 0h1m1 0h2m1 0h3m2 0h5M1 10.5h2m5 0h1m1 0h2m1 0h1m2 0h5m1 0h4m3 0h1M1 11.5h1m1 0h5m2 0h1m1 0h2m4 0h1m2 0h1M2 12.5h4m2 0h4m1 0h1m1 0h1m1 0h1m1 0h2m1 0h3m1 0h1m1 0h1M3 13.5h3m1 0h1m3 0h2m5 0h1m2 0h1m4 0h2M6 14.5h1m1 0h3m1 0h1m1 0h3m1 0h3m2 0h1m1 0h1m3 0h1M5 15.5h4m5 0h3m1 0h2m2 0h1m1 0h4M3 16.5h1m1 0h1m4 0h3m1 0h1m4 0h1m2 0h3m3 0h1M1 17.5h1m1 0h2m2 0h4m2 0h1m1 0h4m2 0h2m3 0h2M1 18.5h2m1 0h3m4 0h1m8 0h1m1 0h4m1 0h1m1 0h1M1 19.5h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m2 0h4m1 0h1m1 0h2m2 0h1M1 20.5h1m2 0h1m1 0h1m1 0h3m1 0h2m1 0h3m2 0h2m1 0h2m3 0h1M1 21.5h1m1 0h1m2 0h3m2 0h1m5 0h2m1 0h6m1 0h3M9 22.5h4m1 0h2m2 0h2m1 0h1m3 0h5M1 23.5h7m2 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h1m4 0h1m6 0h1m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h4m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h3m1 0h1m4 0h4M1 27.5h1m1 0h3m1 0h1m1 0h2m2 0h6m4 0h6M1 28.5h1m5 0h1m2 0h1m1 0h3m2 0h1m1 0h4m2 0h2m1 0h1M1 29.5h7m1 0h1m1 0h2m4 0h3m2 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-socket" title="https://dom.fr/r2/04-ch2.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">🛌</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Chambre 2</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h2m1 0h1m2 0h6m1 0h7M1 2.5h1m5 0h1m2 0h4m5 0h1m1 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h3m5 0h3m3 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m4 0h3m3 0h2m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h1m1 0h7m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m3 0h2m1 0h1m2 0h1m1 0h1M1 9.5h1m1 0h5m2 0h2m1 0h1m1 0h2m1 0h3m2 0h5M2 10.5h1m1 0h1m3 0h1m1 0h2m4 0h5m1 0h4m3 0h1M1 11.5h1m2 0h6m2 0h2m4 0h1M1 12.5h2m1 0h3m1 0h3m2 0h1m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h1M1 13.5h2m2 0h1m1 0h3m2 0h2m4 0h1m2 0h1m4 0h2M2 14.5h5m1 0h1m1 0h1m2 0h4m1 0h3m2 0h1m1 0h1m3 0h1M1 15.5h1m1 0h5m3 0h1m1 0h4m1 0h2m2 0h1m1 0h4M6 16.5h1m1 0h4m2 0h1m4 0h1m2 0h3m3 0h1M2 17.5h1m4 0h2m1 0h2m1 0h1m1 0h4m2 0h2m3 0h2M1 18.5h2m1 0h3m2 0h2m2 0h1m6 0h1m1 0h4m1 0h1m1 0h1M1 19.5h1m1 0h1m2 0h4m1 0h3m2 0h4m1 0h1m1 0h2m2 0h1M1 20.5h1m1 0h2m1 0h1m1 0h1m2 0h3m1 0h3m2 0h2m1 0h2m3 0h1M1 21.5h1m1 0h3m1 0h4m6 0h2m1 0h6m1 0h3M9 22.5h1m1 0h2m1 0h2m2 0h2m1 0h1m3 0h5M1 23.5h7m2 0h2m1 0h4m1 0h1m1 0h2m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h1m2 0h1m1 0h1m6 0h1m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h2m4 0h4m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h5m3 0h3m1 0h1m4 0h4M1 27.5h1m1 0h3m1 0h1m1 0h1m5 0h4m4 0h6M1 28.5h1m5 0h1m2 0h2m1 0h2m2 0h1m1 0h4m2 0h2m1 0h1M1 29.5h7m1 0h7m1 0h3m2 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-socket" title="https://dom.fr/r2/05-bureau.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">💻</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Bureau</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m3 0h1m1 0h3m1 0h1m2 0h1m2 0h7M1 2.5h1m5 0h1m1 0h2m1 0h1m2 0h2m1 0h3m2 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m2 0h3m1 0h4m2 0h2m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m5 0h5m1 0h2m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h3m2 0h1m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m6 0h1m1 0h2m2 0h2m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 8.5h2m2 0h5m1 0h2M1 9.5h1m1 0h1m1 0h1m1 0h1m3 0h3m1 0h2m1 0h1m1 0h2m3 0h1m2 0h1M2 10.5h2m1 0h2m1 0h1m1 0h3m2 0h1m2 0h1m3 0h2m2 0h1m2 0h1M3 11.5h2m2 0h2m1 0h1m1 0h3m2 0h1m4 0h2m3 0h3M3 12.5h1m1 0h1m2 0h1m2 0h1m6 0h6m1 0h1m2 0h1M3 13.5h1m2 0h2m1 0h1m1 0h3m4 0h1m3 0h2m2 0h1m1 0h2M2 14.5h3m3 0h1m3 0h1m1 0h1m2 0h2m4 0h2m1 0h1m2 0h1M1 15.5h8m2 0h1m3 0h1m3 0h1m1 0h1m1 0h4m1 0h2M1 16.5h1m4 0h1m2 0h1m4 0h2m1 0h4m1 0h2m1 0h2m1 0h1M3 17.5h1m1 0h4m3 0h2m1 0h2m1 0h1m4 0h1m2 0h1m1 0h2M3 18.5h1m5 0h5m1 0h1m2 0h2m2 0h2m2 0h2m1 0h1M1 19.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m4 0h1m1 0h1m3 0h2M2 20.5h1m1 0h1m4 0h3m1 0h1m3 0h3m1 0h1m1 0h1m1 0h2m1 0h1M1 21.5h1m3 0h4m2 0h1m4 0h10M9 22.5h1m2 0h1m1 0h1m2 0h1m2 0h2m3 0h1m1 0h3M1 23.5h7m4 0h2m1 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2M1 24.5h1m5 0h1m6 0h2m1 0h2m1 0h2m3 0h2m1 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h4m2 0h5m2 0h2M1 26.5h1m1 0h3m1 0h1m2 0h4m1 0h1m1 0h1m2 0h2m2 0h2m1 0h3M1 27.5h1m1 0h3m1 0h1m1 0h5m1 0h1m2 0h2m1 0h2m1 0h3m2 0h1M1 28.5h1m5 0h1m2 0h2m3 0h1m2 0h1m2 0h2m1 0h1m3 0h1M1 29.5h7m1 0h1m1 0h1m1 0h2m3 0h1m2 0h1m2 0h2m2 0h2"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-light" title="https://dom.fr/r2/06-ecl-ch.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">💡</span>
+            <strong class="din-code">C10</strong>
+            <span class="din-name">Écl. Ch.</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m1 0h1m1 0h1m1 0h2m1 0h1m2 0h3m1 0h7M1 2.5h1m5 0h1m1 0h1m2 0h3m8 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m3 0h1m1 0h1m2 0h2m1 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h4m4 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m2 0h1m1 0h2m1 0h2m3 0h1m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m2 0h1m3 0h1m4 0h3m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h4m4 0h2M1 9.5h1m1 0h2m1 0h3m3 0h3m1 0h1m1 0h1m4 0h1m2 0h1m1 0h2M1 10.5h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h3m1 0h4m3 0h1M1 11.5h1m2 0h2m1 0h1m2 0h1m1 0h1m1 0h1m3 0h2m1 0h2m1 0h2m1 0h2M1 12.5h2m1 0h2m3 0h2m2 0h1m2 0h2m1 0h1m1 0h1m2 0h2m3 0h1M1 13.5h1m1 0h1m3 0h1m2 0h1m1 0h1m2 0h4m2 0h1m4 0h2M4 14.5h1m4 0h2m2 0h1m1 0h4m1 0h5m2 0h3M1 15.5h1m4 0h4m1 0h1m1 0h2m3 0h1m1 0h1m2 0h2m2 0h3M1 16.5h3m4 0h3m1 0h2m1 0h1m1 0h1m4 0h3m3 0h1M1 17.5h1m2 0h2m1 0h1m1 0h1m1 0h2m2 0h3m1 0h1m4 0h3m1 0h1M2 18.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m5 0h1m1 0h3M1 19.5h1m1 0h3m1 0h2m1 0h2m2 0h3m2 0h1m1 0h1m1 0h2m2 0h1M6 20.5h1m3 0h1m1 0h1m1 0h5m1 0h1m1 0h2m1 0h1m1 0h1M2 21.5h1m1 0h1m2 0h3m1 0h2m1 0h5m2 0h7M9 22.5h2m2 0h1m3 0h3m1 0h1m3 0h5M1 23.5h7m1 0h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1M1 24.5h1m5 0h1m1 0h4m1 0h3m3 0h2m3 0h2m2 0h1M1 25.5h1m1 0h3m1 0h1m2 0h1m2 0h1m4 0h1m2 0h5m1 0h1M1 26.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h2m4 0h1m1 0h3m2 0h1M1 27.5h1m1 0h3m1 0h1m1 0h2m2 0h2m3 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1M1 28.5h1m5 0h1m2 0h2m7 0h4m2 0h2m1 0h1M1 29.5h7m1 0h1m2 0h2m3 0h1m1 0h1m1 0h1m1 0h1m4 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-light" title="https://dom.fr/r2/07-ecl-sdb.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">🚿</span>
+            <strong class="din-code">C10</strong>
+            <span class="din-name">Écl. SdB</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h1m2 0h1m1 0h1m3 0h3m1 0h7M1 2.5h1m5 0h1m2 0h5m1 0h4m1 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h2m3 0h2m3 0h1m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h1m5 0h2m4 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m3 0h2m3 0h4m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h3m1 0h4m4 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h2m1 0h1m1 0h1m4 0h1m1 0h1M1 9.5h1m1 0h5m7 0h6m2 0h5M1 10.5h1m1 0h1m4 0h2m2 0h1m4 0h4m1 0h4m3 0h1M1 11.5h1m4 0h3m1 0h1m1 0h2m2 0h2m3 0h1M2 12.5h1m1 0h1m7 0h1m2 0h1m1 0h1m2 0h5m1 0h1m1 0h1M1 13.5h1m3 0h1m1 0h1m2 0h3m4 0h2m2 0h1m4 0h2M2 14.5h2m2 0h1m3 0h2m1 0h3m4 0h1m2 0h1m1 0h1m3 0h1M3 15.5h2m2 0h2m2 0h6m1 0h2m2 0h1m1 0h4M4 16.5h1m1 0h1m2 0h1m3 0h2m2 0h1m4 0h3m3 0h1M1 17.5h2m2 0h1m1 0h1m1 0h1m2 0h2m1 0h1m2 0h1m2 0h2m3 0h2M1 18.5h1m3 0h2m2 0h1m1 0h2m4 0h1m1 0h2m1 0h4m1 0h1m1 0h1M1 19.5h1m1 0h1m3 0h4m1 0h2m2 0h2m3 0h1m1 0h2m2 0h1M1 20.5h1m2 0h1m3 0h1m2 0h1m3 0h1m1 0h1m1 0h3m1 0h2m3 0h1M1 21.5h1m1 0h1m1 0h3m1 0h3m6 0h1m1 0h6m1 0h3M9 22.5h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h5M1 23.5h7m4 0h1m1 0h8m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h1m1 0h1m1 0h2m4 0h1m1 0h1m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h5m1 0h5m1 0h1M1 26.5h1m1 0h3m1 0h1m1 0h1m3 0h1m3 0h3m1 0h1m4 0h4M1 27.5h1m1 0h3m1 0h1m1 0h5m1 0h2m1 0h1m4 0h6M1 28.5h1m5 0h1m3 0h1m1 0h1m5 0h4m2 0h2m1 0h1M1 29.5h7m1 0h1m1 0h1m2 0h2m2 0h1m3 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-heat" title="https://dom.fr/r2/08-ecs.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">🌡️</span>
+            <strong class="din-code">C20</strong>
+            <span class="din-name">Chauffe-eau</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m5 0h4m1 0h2m3 0h7M1 2.5h1m5 0h1m1 0h1m6 0h1m1 0h2m1 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h3m3 0h1m1 0h1m3 0h1m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h3m3 0h2m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m3 0h1m1 0h3m1 0h3m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h4m6 0h1M1 9.5h1m5 0h1m1 0h1m1 0h2m2 0h2m1 0h3m1 0h2m2 0h3M1 10.5h1m4 0h1m3 0h1m1 0h1m2 0h1m2 0h4m2 0h2m1 0h2M2 11.5h2m1 0h5m1 0h2m5 0h1M1 12.5h2m3 0h1m1 0h2m2 0h2m1 0h3m1 0h1m3 0h2m1 0h1M6 13.5h3m1 0h1m1 0h1m1 0h2m1 0h1m5 0h2m4 0h1M1 14.5h5m3 0h1m1 0h2m1 0h2m2 0h3m1 0h2m1 0h1m2 0h2M1 15.5h2m1 0h1m1 0h2m1 0h2m1 0h1m1 0h3m1 0h2m2 0h1m1 0h4M6 16.5h1m3 0h1m2 0h5m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1M3 17.5h2m1 0h2m1 0h2m4 0h4m2 0h2m3 0h2M1 18.5h3m2 0h1m1 0h1m2 0h3m2 0h1m3 0h1m2 0h3m1 0h3M1 19.5h5m1 0h2m1 0h1m1 0h5m2 0h2m5 0h1m2 0h1M1 20.5h1m1 0h2m1 0h1m4 0h1m3 0h1m1 0h1m2 0h5M1 21.5h1m1 0h1m2 0h3m1 0h1m2 0h1m3 0h2m1 0h6m1 0h3M9 22.5h2m3 0h1m1 0h4m1 0h1m3 0h2M1 23.5h7m2 0h1m3 0h3m1 0h1m1 0h2m1 0h1m1 0h3M1 24.5h1m5 0h1m3 0h4m1 0h1m4 0h1m3 0h1m2 0h1M1 25.5h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h1m3 0h7m1 0h2M1 26.5h1m1 0h3m1 0h1m2 0h1m1 0h2m2 0h4m1 0h2m3 0h2m1 0h1M1 27.5h1m1 0h3m1 0h1m3 0h2m1 0h5m4 0h6M1 28.5h1m5 0h1m2 0h2m3 0h2m2 0h2m2 0h1m1 0h3m1 0h1M1 29.5h7m1 0h1m2 0h2m1 0h1m1 0h3m2 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-heat" title="https://dom.fr/r2/09-rad.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">🔥</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Radiateurs</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h1m2 0h1m2 0h2m1 0h3m1 0h7M1 2.5h1m5 0h1m2 0h2m1 0h1m5 0h1m3 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h3m5 0h2m2 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m2 0h5m2 0h3m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m3 0h5m3 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1M1 9.5h1m1 0h5m3 0h1m3 0h2m1 0h3m2 0h5M1 10.5h5m3 0h3m1 0h1m2 0h5m1 0h4m3 0h1M3 11.5h1m1 0h4m1 0h1m1 0h2m4 0h1m2 0h1M5 12.5h1m3 0h2m1 0h1m2 0h1m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1M1 13.5h3m1 0h4m2 0h1m6 0h1m1 0h2m4 0h2M3 14.5h1m1 0h1m4 0h1m3 0h3m1 0h3m2 0h1m1 0h1m3 0h1M1 15.5h3m1 0h1m1 0h2m1 0h2m2 0h3m1 0h2m2 0h1m1 0h4M1 16.5h1m1 0h4m1 0h1m3 0h3m4 0h1m2 0h3m3 0h1M2 17.5h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h4m2 0h2m3 0h2M1 18.5h1m3 0h2m1 0h6m6 0h1m1 0h4m1 0h1m1 0h1M1 19.5h1m4 0h5m1 0h1m3 0h4m1 0h1m1 0h2m2 0h1M1 20.5h1m1 0h1m4 0h2m3 0h1m1 0h3m2 0h2m1 0h2m3 0h1M1 21.5h1m1 0h1m1 0h1m1 0h2m3 0h2m3 0h2m1 0h6m1 0h3M9 22.5h1m4 0h2m2 0h2m1 0h1m3 0h5M1 23.5h7m4 0h5m1 0h1m1 0h2m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h1m3 0h2m6 0h1m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h4m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h1m3 0h2m2 0h3m1 0h1m4 0h4M1 27.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h3m4 0h6M1 28.5h1m5 0h1m2 0h1m3 0h2m1 0h1m1 0h4m2 0h2m1 0h1M1 29.5h7m1 0h2m1 0h2m3 0h3m2 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-heat" title="https://dom.fr/r2/10-clim.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">❄️</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Clim</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h1m2 0h2m2 0h4m2 0h7M1 2.5h1m5 0h1m1 0h1m2 0h1m2 0h7m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m2 0h2m2 0h2m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m2 0h1m1 0h5m2 0h2m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m5 0h2m3 0h1m1 0h2m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 8.5h3m1 0h2m1 0h5M1 9.5h1m1 0h1m1 0h1m1 0h1m7 0h4m1 0h2m3 0h1m2 0h1M2 10.5h1m1 0h3m4 0h3m1 0h2m5 0h2m2 0h1m2 0h1M2 11.5h1m1 0h1m1 0h2m1 0h1m1 0h4m2 0h1m3 0h3m3 0h3M2 12.5h3m3 0h3m7 0h3m1 0h2m1 0h1m2 0h1M2 13.5h1m3 0h2m1 0h1m1 0h2m5 0h2m2 0h2m2 0h1m1 0h2M1 14.5h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m8 0h2m1 0h1m2 0h1M3 15.5h1m2 0h2m3 0h1m3 0h1m2 0h1m4 0h4m1 0h2M3 16.5h1m4 0h2m1 0h1m1 0h6m1 0h1m1 0h2m1 0h2m1 0h1M2 17.5h2m3 0h1m4 0h2m1 0h2m1 0h1m4 0h1m2 0h1m1 0h2M2 18.5h2m2 0h1m1 0h2m2 0h1m2 0h1m6 0h2m2 0h2m1 0h1M1 19.5h1m1 0h1m1 0h1m1 0h5m1 0h2m2 0h3m2 0h1m1 0h1m3 0h2M2 20.5h4m3 0h1m1 0h1m6 0h1m2 0h1m1 0h1m1 0h2m1 0h1M1 21.5h1m1 0h2m2 0h2m3 0h1m5 0h1m1 0h6M9 22.5h6m2 0h5m3 0h1m1 0h3M1 23.5h7m2 0h1m4 0h1m2 0h4m1 0h1m1 0h2m1 0h2M1 24.5h1m5 0h1m4 0h4m1 0h5m3 0h2m1 0h2M1 25.5h1m1 0h3m1 0h1m1 0h2m4 0h2m1 0h1m2 0h5m3 0h1M1 26.5h1m1 0h3m1 0h1m2 0h1m2 0h3m4 0h2m2 0h2m1 0h3M1 27.5h1m1 0h3m1 0h1m1 0h1m1 0h2m4 0h2m2 0h2m1 0h3m2 0h1M1 28.5h1m5 0h1m2 0h1m3 0h2m1 0h3m1 0h2m1 0h1m3 0h1M1 29.5h7m1 0h1m2 0h7m2 0h1m2 0h2m2 0h2"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-aux" title="https://dom.fr/r2/11-volets.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">🪟</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Volets</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h1m1 0h1m1 0h2m1 0h4m2 0h7M1 2.5h1m5 0h1m1 0h1m2 0h2m1 0h2m2 0h2m2 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h4m2 0h1m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m2 0h1m3 0h4m1 0h3m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h6m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m2 0h1m2 0h2m1 0h6m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 8.5h3m1 0h5m1 0h2M1 9.5h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h2m1 0h1m1 0h2m3 0h1m2 0h1M2 10.5h1m5 0h1m1 0h1m1 0h2m1 0h1m2 0h1m3 0h2m2 0h1m2 0h1M3 11.5h2m2 0h1m1 0h1m1 0h4m2 0h1m4 0h2m3 0h3M1 12.5h3m1 0h2m1 0h2m3 0h1m4 0h3m1 0h2m1 0h1m2 0h1M2 13.5h1m1 0h4m10 0h1m3 0h2m2 0h1m1 0h2M1 14.5h5m3 0h3m2 0h1m2 0h3m3 0h2m1 0h1m2 0h1M7 15.5h1m1 0h2m4 0h1m7 0h4m1 0h2M1 16.5h1m2 0h1m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m1 0h2m1 0h2m1 0h1M2 17.5h3m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m4 0h1m2 0h1m1 0h2M5 18.5h2m1 0h1m2 0h1m1 0h1m1 0h1m2 0h2m2 0h2m2 0h2m1 0h1M1 19.5h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m2 0h3m2 0h1m1 0h1m3 0h2M2 20.5h3m1 0h1m1 0h2m1 0h1m1 0h1m3 0h3m1 0h1m1 0h1m1 0h2m1 0h1M1 21.5h1m2 0h1m1 0h2m2 0h1m2 0h1m2 0h10M9 22.5h1m2 0h3m2 0h1m2 0h2m3 0h1m1 0h3M1 23.5h7m2 0h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2M1 24.5h1m5 0h1m3 0h5m1 0h2m1 0h2m3 0h2m1 0h1M1 25.5h1m1 0h3m1 0h1m1 0h1m5 0h4m2 0h5m2 0h2M1 26.5h1m1 0h3m1 0h1m2 0h1m1 0h4m1 0h1m2 0h2m2 0h2m1 0h3M1 27.5h1m1 0h3m1 0h1m1 0h4m2 0h1m2 0h2m1 0h2m1 0h3m2 0h1M1 28.5h1m5 0h1m3 0h2m2 0h1m2 0h1m2 0h2m1 0h1m3 0h1M1 29.5h7m1 0h2m1 0h3m3 0h1m2 0h1m2 0h2m2 0h2"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-socket" title="https://dom.fr/r2/12-ext.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">🌳</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Extérieur</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h3m3 0h3m1 0h2m1 0h7M1 2.5h1m5 0h1m2 0h1m1 0h2m5 0h1m1 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h2m6 0h2m4 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h4m1 0h3m3 0h2m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h7m3 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h6m1 0h1m2 0h1m1 0h1M1 9.5h1m1 0h5m5 0h1m1 0h2m1 0h3m2 0h5M1 10.5h5m3 0h2m1 0h2m2 0h5m1 0h4m3 0h1M1 11.5h1m2 0h2m1 0h1m1 0h1m8 0h1M1 12.5h1m1 0h1m1 0h2m2 0h5m1 0h1m1 0h1m1 0h2m1 0h3m1 0h1m1 0h1M3 13.5h5m1 0h1m1 0h2m5 0h1m2 0h1m4 0h2M1 14.5h3m4 0h1m1 0h1m1 0h1m1 0h3m1 0h3m2 0h1m1 0h1m3 0h1M2 15.5h2m2 0h3m4 0h4m1 0h2m1 0h2m1 0h4M2 16.5h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m4 0h1m2 0h3m3 0h1M4 17.5h4m2 0h3m2 0h4m2 0h2m3 0h2M1 18.5h1m1 0h2m5 0h1m1 0h2m6 0h1m1 0h4m1 0h1m1 0h1M1 19.5h1m1 0h2m1 0h7m3 0h4m1 0h1m1 0h2m2 0h1M1 20.5h1m6 0h2m3 0h1m1 0h3m2 0h2m1 0h2m3 0h1M1 21.5h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m4 0h2m1 0h6m1 0h3M9 22.5h1m3 0h3m2 0h2m1 0h1m3 0h5M1 23.5h7m3 0h2m1 0h3m1 0h1m1 0h2m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h3m2 0h1m6 0h1m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h4m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h1m7 0h3m1 0h1m4 0h4M1 27.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h3m4 0h6M1 28.5h1m5 0h1m6 0h2m1 0h1m1 0h4m2 0h2m1 0h1M1 29.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m2 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      
+        <div class="din-mod din-aux" title="https://dom.fr/r2/13-box.json?r=2">
+          <div class="din-head">
+            <span class="din-emoji">🌐</span>
+            <strong class="din-code">C16</strong>
+            <span class="din-name">Réseau</span>
+          </div>
+          <div class="din-qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m3 0h1m1 0h1m2 0h6m1 0h7M1 2.5h1m5 0h1m3 0h1m1 0h1m4 0h1m4 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m7 0h2m4 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h3m1 0h4m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h4m1 0h4m1 0h1m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1M1 9.5h1m1 0h5m3 0h1m3 0h2m1 0h3m2 0h5M4 10.5h2m2 0h3m2 0h1m2 0h5m1 0h4m3 0h1M1 11.5h3m2 0h2m2 0h1m2 0h1m4 0h1m2 0h1M1 12.5h1m1 0h4m1 0h2m5 0h1m1 0h1m1 0h2m1 0h3m1 0h1m1 0h1M2 13.5h1m2 0h5m2 0h2m4 0h1m2 0h1m4 0h2M2 14.5h1m1 0h1m1 0h1m1 0h3m1 0h5m1 0h3m2 0h1m1 0h1m3 0h1M2 15.5h1m2 0h4m1 0h7m1 0h2m1 0h2m1 0h4M2 16.5h1m1 0h1m3 0h1m2 0h1m1 0h2m4 0h1m2 0h3m3 0h1M1 17.5h1m1 0h2m1 0h3m6 0h4m2 0h2m3 0h2M1 18.5h2m2 0h2m2 0h3m8 0h1m1 0h4m1 0h1m1 0h1M1 19.5h1m1 0h1m1 0h1m1 0h1m2 0h3m3 0h4m1 0h1m1 0h2m2 0h1M1 20.5h1m4 0h1m3 0h2m1 0h1m1 0h3m2 0h2m1 0h2m3 0h1M1 21.5h1m1 0h2m1 0h5m1 0h1m4 0h2m1 0h6m1 0h3M9 22.5h2m1 0h4m2 0h2m1 0h1m3 0h5M1 23.5h7m2 0h1m1 0h5m1 0h1m1 0h2m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h2m1 0h3m6 0h1m3 0h1M1 25.5h1m1 0h3m1 0h1m1 0h4m2 0h4m2 0h5m1 0h2M1 26.5h1m1 0h3m1 0h1m1 0h1m1 0h2m4 0h3m1 0h1m4 0h4M1 27.5h1m1 0h3m1 0h1m1 0h2m1 0h2m1 0h4m4 0h6M1 28.5h1m5 0h1m6 0h2m1 0h1m1 0h4m2 0h2m1 0h1M1 29.5h7m1 0h1m2 0h2m3 0h3m2 0h4m1 0h1"/></svg>
+</div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  
+      <section class="block">
+        <h2>1. URL courte (recommandé)</h2>
+        <p class="info"><strong>23 caractères</strong> • Grille 25×25 modules (EC=M) • V2 (25×25 modules)</p>
+        <div class="row">
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:17.5mm;height:17.5mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h2m2 0h1m1 0h1m3 0h7M2 3.5h1m5 0h1m1 0h3m2 0h1m2 0h1m1 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m4 0h1m1 0h3m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m2 0h1m4 0h1m3 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h1m1 0h2m2 0h2M2 10.5h1m1 0h2m1 0h3m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2M2 11.5h2m6 0h3m1 0h2m2 0h1m2 0h1m3 0h1M3 12.5h1m2 0h1m1 0h1m1 0h3m2 0h2m1 0h1m1 0h1m1 0h1M2 13.5h4m6 0h2m1 0h1m1 0h1m1 0h2m2 0h2M2 14.5h3m1 0h4m2 0h1m1 0h3m2 0h2m1 0h1m1 0h3M7 15.5h1m2 0h1m1 0h3m2 0h1m1 0h4m3 0h1M3 16.5h1m1 0h2m1 0h1m2 0h1m1 0h1m4 0h3m1 0h1m1 0h2M2 17.5h1m6 0h5m2 0h1m2 0h4m3 0h1M4 18.5h2m2 0h1m1 0h3m1 0h2m2 0h9M10 19.5h2m5 0h2m3 0h1m1 0h1m1 0h1M2 20.5h7m1 0h2m3 0h2m1 0h1m1 0h1m1 0h1m1 0h3M2 21.5h1m5 0h1m1 0h1m1 0h2m3 0h2m3 0h1m3 0h1M2 22.5h1m1 0h3m1 0h1m3 0h1m3 0h1m1 0h6m1 0h1M2 23.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h5M2 24.5h1m1 0h3m1 0h1m1 0h1m4 0h1m1 0h1m1 0h2m1 0h1m1 0h2M2 25.5h1m5 0h1m2 0h5m3 0h2m1 0h1m1 0h1M2 26.5h7m1 0h1m2 0h2m6 0h6"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>Cuisine</span>
+              <small>17.5 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 17.5 mm • Module: ~0.60 mm</div>
+        </div>
+      
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:15mm;height:15mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h2m2 0h1m1 0h1m3 0h7M2 3.5h1m5 0h1m1 0h3m2 0h1m2 0h1m1 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m4 0h1m1 0h3m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m2 0h1m4 0h1m3 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h1m1 0h2m2 0h2M2 10.5h1m1 0h2m1 0h3m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2M2 11.5h2m6 0h3m1 0h2m2 0h1m2 0h1m3 0h1M3 12.5h1m2 0h1m1 0h1m1 0h3m2 0h2m1 0h1m1 0h1m1 0h1M2 13.5h4m6 0h2m1 0h1m1 0h1m1 0h2m2 0h2M2 14.5h3m1 0h4m2 0h1m1 0h3m2 0h2m1 0h1m1 0h3M7 15.5h1m2 0h1m1 0h3m2 0h1m1 0h4m3 0h1M3 16.5h1m1 0h2m1 0h1m2 0h1m1 0h1m4 0h3m1 0h1m1 0h2M2 17.5h1m6 0h5m2 0h1m2 0h4m3 0h1M4 18.5h2m2 0h1m1 0h3m1 0h2m2 0h9M10 19.5h2m5 0h2m3 0h1m1 0h1m1 0h1M2 20.5h7m1 0h2m3 0h2m1 0h1m1 0h1m1 0h1m1 0h3M2 21.5h1m5 0h1m1 0h1m1 0h2m3 0h2m3 0h1m3 0h1M2 22.5h1m1 0h3m1 0h1m3 0h1m3 0h1m1 0h6m1 0h1M2 23.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h5M2 24.5h1m1 0h3m1 0h1m1 0h1m4 0h1m1 0h1m1 0h2m1 0h1m1 0h2M2 25.5h1m5 0h1m2 0h5m3 0h2m1 0h1m1 0h1M2 26.5h7m1 0h1m2 0h2m6 0h6"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>Cuisine</span>
+              <small>15 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 15 mm • Module: ~0.52 mm</div>
+        </div>
+      
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:13.5mm;height:13.5mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h29v29H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h2m2 0h1m1 0h1m3 0h7M2 3.5h1m5 0h1m1 0h3m2 0h1m2 0h1m1 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m4 0h1m1 0h3m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m2 0h1m4 0h1m3 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h1m1 0h2m2 0h2M2 10.5h1m1 0h2m1 0h3m2 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2M2 11.5h2m6 0h3m1 0h2m2 0h1m2 0h1m3 0h1M3 12.5h1m2 0h1m1 0h1m1 0h3m2 0h2m1 0h1m1 0h1m1 0h1M2 13.5h4m6 0h2m1 0h1m1 0h1m1 0h2m2 0h2M2 14.5h3m1 0h4m2 0h1m1 0h3m2 0h2m1 0h1m1 0h3M7 15.5h1m2 0h1m1 0h3m2 0h1m1 0h4m3 0h1M3 16.5h1m1 0h2m1 0h1m2 0h1m1 0h1m4 0h3m1 0h1m1 0h2M2 17.5h1m6 0h5m2 0h1m2 0h4m3 0h1M4 18.5h2m2 0h1m1 0h3m1 0h2m2 0h9M10 19.5h2m5 0h2m3 0h1m1 0h1m1 0h1M2 20.5h7m1 0h2m3 0h2m1 0h1m1 0h1m1 0h1m1 0h3M2 21.5h1m5 0h1m1 0h1m1 0h2m3 0h2m3 0h1m3 0h1M2 22.5h1m1 0h3m1 0h1m3 0h1m3 0h1m1 0h6m1 0h1M2 23.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h5M2 24.5h1m1 0h3m1 0h1m1 0h1m4 0h1m1 0h1m1 0h2m1 0h1m1 0h2M2 25.5h1m5 0h1m2 0h5m3 0h2m1 0h1m1 0h1M2 26.5h7m1 0h1m2 0h2m6 0h6"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>Cuisine</span>
+              <small>13.5 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 13.5 mm • Module: ~0.47 mm</div>
+        </div>
+      </div>
+      </section>
+    
+      <section class="block">
+        <h2>2. URL moyenne (GitHub Pages)</h2>
+        <p class="info"><strong>47 caractères</strong> • Grille 33×33 modules (EC=M) • V3 (29×29 modules)</p>
+        <div class="row">
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:17.5mm;height:17.5mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h1m1 0h1m1 0h5m5 0h2m2 0h7M2 3.5h1m5 0h1m6 0h2m1 0h1m1 0h4m4 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h2m3 0h2m1 0h2m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m7 0h2m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h6m2 0h1m2 0h1m3 0h1m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m1 0h1m1 0h4m4 0h1m1 0h1m1 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h1m5 0h1m2 0h5M2 10.5h1m3 0h1m1 0h3m6 0h1m1 0h1m2 0h10m2 0h1M2 11.5h3m2 0h1m1 0h1m2 0h1m4 0h4m2 0h3m1 0h1m3 0h2M3 12.5h7m1 0h2m1 0h4m2 0h1m4 0h1m1 0h2m2 0h1m1 0h1M2 13.5h4m1 0h1m1 0h1m4 0h2m2 0h1m3 0h2m3 0h2m4 0h1M2 14.5h2m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m2 0h1m1 0h4m1 0h1m1 0h2m1 0h2M3 15.5h1m1 0h2m7 0h3m3 0h3m2 0h1m1 0h1m4 0h1M2 16.5h2m3 0h3m2 0h1m2 0h1m1 0h1m4 0h1m1 0h2m1 0h2m1 0h4M4 17.5h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h5m3 0h2m1 0h3m1 0h1M2 18.5h4m2 0h1m1 0h1m4 0h1m2 0h4m1 0h3m2 0h1m1 0h1m2 0h1M2 19.5h2m2 0h2m1 0h1m3 0h1m3 0h2m1 0h1m2 0h3m1 0h1m3 0h2M4 20.5h1m2 0h2m1 0h2m2 0h1m1 0h2m1 0h1m2 0h1m2 0h2m2 0h1m1 0h1m1 0h1M4 21.5h4m4 0h1m3 0h1m2 0h2m2 0h2m1 0h4M6 22.5h1m1 0h1m1 0h4m1 0h3m2 0h1m1 0h1m2 0h4m1 0h2m2 0h1M2 23.5h1m2 0h3m1 0h1m1 0h1m6 0h2m1 0h1m3 0h2m2 0h1m2 0h2M4 24.5h2m2 0h1m2 0h2m1 0h1m3 0h1m1 0h2m2 0h2m1 0h1m1 0h2m1 0h2M5 25.5h3m1 0h1m4 0h3m2 0h1m1 0h3m2 0h3m1 0h1m2 0h2M2 26.5h2m3 0h2m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m2 0h5M10 27.5h6m1 0h1m1 0h2m2 0h1m2 0h1m3 0h1m1 0h1M2 28.5h7m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m3 0h1m1 0h1m1 0h2m1 0h1M2 29.5h1m5 0h1m2 0h1m2 0h2m5 0h2m1 0h1m1 0h1m3 0h1m3 0h1M2 30.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h3m2 0h1m2 0h1m1 0h6m1 0h2M2 31.5h1m1 0h3m1 0h1m7 0h1m2 0h5m4 0h4m1 0h1M2 32.5h1m1 0h3m1 0h1m3 0h1m3 0h2m1 0h1m2 0h1m2 0h1m1 0h4m1 0h1M2 33.5h1m5 0h1m2 0h1m1 0h1m3 0h4m2 0h2m1 0h1M2 34.5h7m1 0h2m2 0h2m3 0h1m1 0h4m1 0h1m1 0h1m5 0h1"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>Prises</span>
+              <small>17.5 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 17.5 mm • Module: ~0.47 mm</div>
+        </div>
+      
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:15mm;height:15mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h1m1 0h1m1 0h5m5 0h2m2 0h7M2 3.5h1m5 0h1m6 0h2m1 0h1m1 0h4m4 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h2m3 0h2m1 0h2m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m7 0h2m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h6m2 0h1m2 0h1m3 0h1m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m1 0h1m1 0h4m4 0h1m1 0h1m1 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h1m5 0h1m2 0h5M2 10.5h1m3 0h1m1 0h3m6 0h1m1 0h1m2 0h10m2 0h1M2 11.5h3m2 0h1m1 0h1m2 0h1m4 0h4m2 0h3m1 0h1m3 0h2M3 12.5h7m1 0h2m1 0h4m2 0h1m4 0h1m1 0h2m2 0h1m1 0h1M2 13.5h4m1 0h1m1 0h1m4 0h2m2 0h1m3 0h2m3 0h2m4 0h1M2 14.5h2m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m2 0h1m1 0h4m1 0h1m1 0h2m1 0h2M3 15.5h1m1 0h2m7 0h3m3 0h3m2 0h1m1 0h1m4 0h1M2 16.5h2m3 0h3m2 0h1m2 0h1m1 0h1m4 0h1m1 0h2m1 0h2m1 0h4M4 17.5h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h5m3 0h2m1 0h3m1 0h1M2 18.5h4m2 0h1m1 0h1m4 0h1m2 0h4m1 0h3m2 0h1m1 0h1m2 0h1M2 19.5h2m2 0h2m1 0h1m3 0h1m3 0h2m1 0h1m2 0h3m1 0h1m3 0h2M4 20.5h1m2 0h2m1 0h2m2 0h1m1 0h2m1 0h1m2 0h1m2 0h2m2 0h1m1 0h1m1 0h1M4 21.5h4m4 0h1m3 0h1m2 0h2m2 0h2m1 0h4M6 22.5h1m1 0h1m1 0h4m1 0h3m2 0h1m1 0h1m2 0h4m1 0h2m2 0h1M2 23.5h1m2 0h3m1 0h1m1 0h1m6 0h2m1 0h1m3 0h2m2 0h1m2 0h2M4 24.5h2m2 0h1m2 0h2m1 0h1m3 0h1m1 0h2m2 0h2m1 0h1m1 0h2m1 0h2M5 25.5h3m1 0h1m4 0h3m2 0h1m1 0h3m2 0h3m1 0h1m2 0h2M2 26.5h2m3 0h2m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m2 0h5M10 27.5h6m1 0h1m1 0h2m2 0h1m2 0h1m3 0h1m1 0h1M2 28.5h7m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m3 0h1m1 0h1m1 0h2m1 0h1M2 29.5h1m5 0h1m2 0h1m2 0h2m5 0h2m1 0h1m1 0h1m3 0h1m3 0h1M2 30.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h3m2 0h1m2 0h1m1 0h6m1 0h2M2 31.5h1m1 0h3m1 0h1m7 0h1m2 0h5m4 0h4m1 0h1M2 32.5h1m1 0h3m1 0h1m3 0h1m3 0h2m1 0h1m2 0h1m2 0h1m1 0h4m1 0h1M2 33.5h1m5 0h1m2 0h1m1 0h1m3 0h4m2 0h2m1 0h1M2 34.5h7m1 0h2m2 0h2m3 0h1m1 0h4m1 0h1m1 0h1m5 0h1"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>Prises</span>
+              <small>15 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 15 mm • Module: ~0.41 mm</div>
+        </div>
+      
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:13.5mm;height:13.5mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h1m1 0h1m1 0h5m5 0h2m2 0h7M2 3.5h1m5 0h1m6 0h2m1 0h1m1 0h4m4 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h2m3 0h2m1 0h2m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m7 0h2m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h6m2 0h1m2 0h1m3 0h1m2 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m1 0h1m1 0h4m4 0h1m1 0h1m1 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h1m5 0h1m2 0h5M2 10.5h1m3 0h1m1 0h3m6 0h1m1 0h1m2 0h10m2 0h1M2 11.5h3m2 0h1m1 0h1m2 0h1m4 0h4m2 0h3m1 0h1m3 0h2M3 12.5h7m1 0h2m1 0h4m2 0h1m4 0h1m1 0h2m2 0h1m1 0h1M2 13.5h4m1 0h1m1 0h1m4 0h2m2 0h1m3 0h2m3 0h2m4 0h1M2 14.5h2m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m2 0h1m1 0h4m1 0h1m1 0h2m1 0h2M3 15.5h1m1 0h2m7 0h3m3 0h3m2 0h1m1 0h1m4 0h1M2 16.5h2m3 0h3m2 0h1m2 0h1m1 0h1m4 0h1m1 0h2m1 0h2m1 0h4M4 17.5h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h5m3 0h2m1 0h3m1 0h1M2 18.5h4m2 0h1m1 0h1m4 0h1m2 0h4m1 0h3m2 0h1m1 0h1m2 0h1M2 19.5h2m2 0h2m1 0h1m3 0h1m3 0h2m1 0h1m2 0h3m1 0h1m3 0h2M4 20.5h1m2 0h2m1 0h2m2 0h1m1 0h2m1 0h1m2 0h1m2 0h2m2 0h1m1 0h1m1 0h1M4 21.5h4m4 0h1m3 0h1m2 0h2m2 0h2m1 0h4M6 22.5h1m1 0h1m1 0h4m1 0h3m2 0h1m1 0h1m2 0h4m1 0h2m2 0h1M2 23.5h1m2 0h3m1 0h1m1 0h1m6 0h2m1 0h1m3 0h2m2 0h1m2 0h2M4 24.5h2m2 0h1m2 0h2m1 0h1m3 0h1m1 0h2m2 0h2m1 0h1m1 0h2m1 0h2M5 25.5h3m1 0h1m4 0h3m2 0h1m1 0h3m2 0h3m1 0h1m2 0h2M2 26.5h2m3 0h2m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m2 0h5M10 27.5h6m1 0h1m1 0h2m2 0h1m2 0h1m3 0h1m1 0h1M2 28.5h7m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m3 0h1m1 0h1m1 0h2m1 0h1M2 29.5h1m5 0h1m2 0h1m2 0h2m5 0h2m1 0h1m1 0h1m3 0h1m3 0h1M2 30.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h3m2 0h1m2 0h1m1 0h6m1 0h2M2 31.5h1m1 0h3m1 0h1m7 0h1m2 0h5m4 0h4m1 0h1M2 32.5h1m1 0h3m1 0h1m3 0h1m3 0h2m1 0h1m2 0h1m2 0h1m1 0h4m1 0h1M2 33.5h1m5 0h1m2 0h1m1 0h1m3 0h4m2 0h2m1 0h1M2 34.5h7m1 0h2m2 0h2m3 0h1m1 0h4m1 0h1m1 0h1m5 0h1"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>Prises</span>
+              <small>13.5 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 13.5 mm • Module: ~0.36 mm</div>
+        </div>
+      </div>
+      </section>
+    
+      <section class="block">
+        <h2>3. Petit JSON compact</h2>
+        <p class="info"><strong>96 caractères</strong> • Grille 37×37 modules (EC=L) • JSON court (~100 car.)</p>
+        <div class="row">
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:17.5mm;height:17.5mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h1m1 0h1m1 0h1m4 0h4m2 0h1m6 0h7M2 3.5h1m5 0h1m2 0h4m1 0h1m1 0h1m1 0h1m4 0h4m1 0h1m1 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h1m1 0h3m4 0h1m1 0h2m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h3m1 0h4m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h1m2 0h3m2 0h1m3 0h1m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m3 0h2m1 0h2m2 0h4m4 0h1m2 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 9.5h1m1 0h1m1 0h1m1 0h2m1 0h1m4 0h1m1 0h2M2 10.5h4m2 0h1m1 0h1m1 0h3m1 0h5m2 0h2m1 0h1m1 0h2m1 0h1m2 0h3m1 0h1M5 11.5h1m1 0h1m4 0h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h1m4 0h1m2 0h1M2 12.5h2m2 0h1m1 0h2m3 0h2m1 0h1m2 0h2m1 0h2m1 0h4m2 0h3M4 13.5h1m2 0h1m1 0h2m4 0h2m1 0h1m5 0h1m2 0h1m1 0h3m1 0h1m1 0h2M3 14.5h1m1 0h2m1 0h2m2 0h1m1 0h6m2 0h1m3 0h4m1 0h8M7 15.5h1m1 0h2m1 0h3m2 0h1m1 0h1m1 0h1m1 0h1m2 0h4m1 0h5m2 0h1M4 16.5h3m1 0h1m3 0h2m1 0h1m4 0h3m4 0h1m3 0h2m2 0h3M2 17.5h3m2 0h1m1 0h1m1 0h1m1 0h1m7 0h1m1 0h1m1 0h2m1 0h1m5 0h2m1 0h2M2 18.5h2m2 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h3m2 0h1m5 0h3M3 19.5h1m1 0h2m8 0h1m1 0h2m1 0h1m1 0h1m1 0h6m2 0h1m3 0h1m1 0h1M3 20.5h2m3 0h1m1 0h1m5 0h2m1 0h2m1 0h1m3 0h2m1 0h5m1 0h4M2 21.5h1m7 0h4m5 0h2m1 0h1m2 0h2m3 0h1m2 0h2m2 0h1M2 22.5h1m1 0h3m1 0h1m1 0h1m7 0h2m6 0h1m1 0h3m3 0h2m1 0h1M4 23.5h1m1 0h2m1 0h2m9 0h4m1 0h1m4 0h1m2 0h1m1 0h3M2 24.5h2m1 0h2m1 0h1m2 0h2m3 0h1m6 0h3m4 0h2m1 0h1m2 0h1M3 25.5h2m2 0h1m1 0h2m2 0h3m1 0h1m3 0h2m1 0h1m2 0h2m3 0h2m2 0h1m1 0h1M6 26.5h1m1 0h1m1 0h2m1 0h1m2 0h1m2 0h3m2 0h1m1 0h4m2 0h1m2 0h2m1 0h1M5 27.5h3m5 0h1m2 0h2m5 0h1m5 0h6m2 0h2M3 28.5h1m2 0h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h2m1 0h1m6 0h4M2 29.5h1m1 0h2m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m2 0h3m1 0h1m4 0h1M6 30.5h1m1 0h3m1 0h2m1 0h2m5 0h3m2 0h2m1 0h5m2 0h2M10 31.5h3m1 0h2m1 0h1m7 0h3m1 0h2m3 0h1m1 0h3M2 32.5h7m2 0h5m1 0h1m1 0h2m1 0h3m5 0h1m1 0h1m1 0h1m1 0h3M2 33.5h1m5 0h1m2 0h2m1 0h1m1 0h4m1 0h1m2 0h2m2 0h3m3 0h1m2 0h1M2 34.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m4 0h1m1 0h6M2 35.5h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h1m1 0h2m1 0h3m2 0h1m3 0h1m1 0h2M2 36.5h1m1 0h3m1 0h1m1 0h2m1 0h2m3 0h3m1 0h2m1 0h1m2 0h1m1 0h3m1 0h2M2 37.5h1m5 0h1m1 0h2m2 0h3m1 0h1m2 0h1m2 0h1m1 0h2m5 0h2m1 0h1M2 38.5h7m1 0h1m2 0h1m1 0h2m2 0h1m5 0h4m4 0h1m2 0h3"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>JSON court</span>
+              <small>17.5 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 17.5 mm • Module: ~0.43 mm</div>
+        </div>
+      
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:15mm;height:15mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h1m1 0h1m1 0h1m4 0h4m2 0h1m6 0h7M2 3.5h1m5 0h1m2 0h4m1 0h1m1 0h1m1 0h1m4 0h4m1 0h1m1 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h1m1 0h3m4 0h1m1 0h2m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h3m1 0h4m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h1m2 0h3m2 0h1m3 0h1m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m3 0h2m1 0h2m2 0h4m4 0h1m2 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 9.5h1m1 0h1m1 0h1m1 0h2m1 0h1m4 0h1m1 0h2M2 10.5h4m2 0h1m1 0h1m1 0h3m1 0h5m2 0h2m1 0h1m1 0h2m1 0h1m2 0h3m1 0h1M5 11.5h1m1 0h1m4 0h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h1m4 0h1m2 0h1M2 12.5h2m2 0h1m1 0h2m3 0h2m1 0h1m2 0h2m1 0h2m1 0h4m2 0h3M4 13.5h1m2 0h1m1 0h2m4 0h2m1 0h1m5 0h1m2 0h1m1 0h3m1 0h1m1 0h2M3 14.5h1m1 0h2m1 0h2m2 0h1m1 0h6m2 0h1m3 0h4m1 0h8M7 15.5h1m1 0h2m1 0h3m2 0h1m1 0h1m1 0h1m1 0h1m2 0h4m1 0h5m2 0h1M4 16.5h3m1 0h1m3 0h2m1 0h1m4 0h3m4 0h1m3 0h2m2 0h3M2 17.5h3m2 0h1m1 0h1m1 0h1m1 0h1m7 0h1m1 0h1m1 0h2m1 0h1m5 0h2m1 0h2M2 18.5h2m2 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h3m2 0h1m5 0h3M3 19.5h1m1 0h2m8 0h1m1 0h2m1 0h1m1 0h1m1 0h6m2 0h1m3 0h1m1 0h1M3 20.5h2m3 0h1m1 0h1m5 0h2m1 0h2m1 0h1m3 0h2m1 0h5m1 0h4M2 21.5h1m7 0h4m5 0h2m1 0h1m2 0h2m3 0h1m2 0h2m2 0h1M2 22.5h1m1 0h3m1 0h1m1 0h1m7 0h2m6 0h1m1 0h3m3 0h2m1 0h1M4 23.5h1m1 0h2m1 0h2m9 0h4m1 0h1m4 0h1m2 0h1m1 0h3M2 24.5h2m1 0h2m1 0h1m2 0h2m3 0h1m6 0h3m4 0h2m1 0h1m2 0h1M3 25.5h2m2 0h1m1 0h2m2 0h3m1 0h1m3 0h2m1 0h1m2 0h2m3 0h2m2 0h1m1 0h1M6 26.5h1m1 0h1m1 0h2m1 0h1m2 0h1m2 0h3m2 0h1m1 0h4m2 0h1m2 0h2m1 0h1M5 27.5h3m5 0h1m2 0h2m5 0h1m5 0h6m2 0h2M3 28.5h1m2 0h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h2m1 0h1m6 0h4M2 29.5h1m1 0h2m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m2 0h3m1 0h1m4 0h1M6 30.5h1m1 0h3m1 0h2m1 0h2m5 0h3m2 0h2m1 0h5m2 0h2M10 31.5h3m1 0h2m1 0h1m7 0h3m1 0h2m3 0h1m1 0h3M2 32.5h7m2 0h5m1 0h1m1 0h2m1 0h3m5 0h1m1 0h1m1 0h1m1 0h3M2 33.5h1m5 0h1m2 0h2m1 0h1m1 0h4m1 0h1m2 0h2m2 0h3m3 0h1m2 0h1M2 34.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m4 0h1m1 0h6M2 35.5h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h1m1 0h2m1 0h3m2 0h1m3 0h1m1 0h2M2 36.5h1m1 0h3m1 0h1m1 0h2m1 0h2m3 0h3m1 0h2m1 0h1m2 0h1m1 0h3m1 0h2M2 37.5h1m5 0h1m1 0h2m2 0h3m1 0h1m2 0h1m2 0h1m1 0h2m5 0h2m1 0h1M2 38.5h7m1 0h1m2 0h1m1 0h2m2 0h1m5 0h4m4 0h1m2 0h3"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>JSON court</span>
+              <small>15 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 15 mm • Module: ~0.37 mm</div>
+        </div>
+      
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:13.5mm;height:13.5mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#000000" d="M2 2.5h7m1 0h1m1 0h1m1 0h1m4 0h4m2 0h1m6 0h7M2 3.5h1m5 0h1m2 0h4m1 0h1m1 0h1m1 0h1m4 0h4m1 0h1m1 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h1m1 0h3m4 0h1m1 0h2m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h3m1 0h4m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h1m2 0h3m2 0h1m3 0h1m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m3 0h2m1 0h2m2 0h4m4 0h1m2 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 9.5h1m1 0h1m1 0h1m1 0h2m1 0h1m4 0h1m1 0h2M2 10.5h4m2 0h1m1 0h1m1 0h3m1 0h5m2 0h2m1 0h1m1 0h2m1 0h1m2 0h3m1 0h1M5 11.5h1m1 0h1m4 0h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h1m4 0h1m2 0h1M2 12.5h2m2 0h1m1 0h2m3 0h2m1 0h1m2 0h2m1 0h2m1 0h4m2 0h3M4 13.5h1m2 0h1m1 0h2m4 0h2m1 0h1m5 0h1m2 0h1m1 0h3m1 0h1m1 0h2M3 14.5h1m1 0h2m1 0h2m2 0h1m1 0h6m2 0h1m3 0h4m1 0h8M7 15.5h1m1 0h2m1 0h3m2 0h1m1 0h1m1 0h1m1 0h1m2 0h4m1 0h5m2 0h1M4 16.5h3m1 0h1m3 0h2m1 0h1m4 0h3m4 0h1m3 0h2m2 0h3M2 17.5h3m2 0h1m1 0h1m1 0h1m1 0h1m7 0h1m1 0h1m1 0h2m1 0h1m5 0h2m1 0h2M2 18.5h2m2 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h3m2 0h1m5 0h3M3 19.5h1m1 0h2m8 0h1m1 0h2m1 0h1m1 0h1m1 0h6m2 0h1m3 0h1m1 0h1M3 20.5h2m3 0h1m1 0h1m5 0h2m1 0h2m1 0h1m3 0h2m1 0h5m1 0h4M2 21.5h1m7 0h4m5 0h2m1 0h1m2 0h2m3 0h1m2 0h2m2 0h1M2 22.5h1m1 0h3m1 0h1m1 0h1m7 0h2m6 0h1m1 0h3m3 0h2m1 0h1M4 23.5h1m1 0h2m1 0h2m9 0h4m1 0h1m4 0h1m2 0h1m1 0h3M2 24.5h2m1 0h2m1 0h1m2 0h2m3 0h1m6 0h3m4 0h2m1 0h1m2 0h1M3 25.5h2m2 0h1m1 0h2m2 0h3m1 0h1m3 0h2m1 0h1m2 0h2m3 0h2m2 0h1m1 0h1M6 26.5h1m1 0h1m1 0h2m1 0h1m2 0h1m2 0h3m2 0h1m1 0h4m2 0h1m2 0h2m1 0h1M5 27.5h3m5 0h1m2 0h2m5 0h1m5 0h6m2 0h2M3 28.5h1m2 0h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h2m1 0h1m6 0h4M2 29.5h1m1 0h2m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m2 0h3m1 0h1m4 0h1M6 30.5h1m1 0h3m1 0h2m1 0h2m5 0h3m2 0h2m1 0h5m2 0h2M10 31.5h3m1 0h2m1 0h1m7 0h3m1 0h2m3 0h1m1 0h3M2 32.5h7m2 0h5m1 0h1m1 0h2m1 0h3m5 0h1m1 0h1m1 0h1m1 0h3M2 33.5h1m5 0h1m2 0h2m1 0h1m1 0h4m1 0h1m2 0h2m2 0h3m3 0h1m2 0h1M2 34.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m4 0h1m1 0h6M2 35.5h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h1m1 0h2m1 0h3m2 0h1m3 0h1m1 0h2M2 36.5h1m1 0h3m1 0h1m1 0h2m1 0h2m3 0h3m1 0h2m1 0h1m2 0h1m1 0h3m1 0h2M2 37.5h1m5 0h1m1 0h2m2 0h3m1 0h1m2 0h1m2 0h1m1 0h2m5 0h2m1 0h1M2 38.5h7m1 0h1m2 0h1m1 0h2m2 0h1m5 0h4m4 0h1m2 0h3"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>JSON court</span>
+              <small>13.5 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 13.5 mm • Module: ~0.33 mm</div>
+        </div>
+      </div>
+      </section>
+    
+      <section class="block">
+        <h2>4. Gros JSON (exemple complet)</h2>
+        <p class="info"><strong>432 caractères</strong> • Grille 73×73 modules (EC=L) • JSON long (~430 car.)</p>
+        <div class="row">
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:17.5mm;height:17.5mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 77 77" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h77v77H0z"/><path stroke="#000000" d="M2 2.5h7m10 0h1m4 0h1m1 0h1m1 0h1m2 0h2m2 0h1m3 0h1m4 0h1m1 0h1m1 0h1m1 0h1m6 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h7M2 3.5h1m5 0h1m1 0h2m4 0h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m1 0h3m2 0h1m3 0h1m1 0h5m1 0h2m5 0h3m3 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h1m7 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m3 0h3m1 0h4m1 0h1m2 0h1m1 0h3m2 0h2m6 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m1 0h5m2 0h7m4 0h3m3 0h3m4 0h1m3 0h3m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h1m5 0h1m2 0h7m4 0h1m1 0h1m1 0h2m1 0h7m2 0h2m2 0h5m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m1 0h1m3 0h1m2 0h2m2 0h2m1 0h1m3 0h3m3 0h1m1 0h1m1 0h2m3 0h2m3 0h2m1 0h3m1 0h2m1 0h3m1 0h1m3 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M14 9.5h3m1 0h2m1 0h1m1 0h2m1 0h1m3 0h1m2 0h3m4 0h3m1 0h1m1 0h1m3 0h1m3 0h1m1 0h6m3 0h2M2 10.5h5m1 0h4m2 0h5m1 0h5m1 0h7m4 0h3m3 0h2m1 0h6m1 0h1m1 0h2m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1M3 11.5h1m2 0h2m4 0h4m2 0h2m6 0h1m1 0h1m2 0h3m3 0h2m3 0h1m1 0h1m1 0h1m5 0h2m2 0h1m1 0h3m9 0h2M5 12.5h4m1 0h1m1 0h1m1 0h1m5 0h2m1 0h1m1 0h1m1 0h6m2 0h2m3 0h3m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h4m2 0h1m1 0h3m1 0h1M3 13.5h1m2 0h2m1 0h2m3 0h1m1 0h3m1 0h1m1 0h3m3 0h1m1 0h3m1 0h2m3 0h2m1 0h2m1 0h1m4 0h1m1 0h1m2 0h7m3 0h2m2 0h1m4 0h1M4 14.5h1m1 0h4m2 0h1m2 0h2m1 0h1m1 0h1m2 0h1m2 0h4m3 0h1m1 0h2m1 0h2m3 0h1m2 0h2m1 0h2m2 0h2m3 0h1m5 0h1m1 0h1m5 0h2M2 15.5h1m1 0h2m1 0h1m4 0h1m4 0h1m1 0h1m2 0h1m1 0h3m2 0h1m1 0h2m4 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h2m3 0h5m2 0h2m1 0h4M2 16.5h2m1 0h1m2 0h2m1 0h2m2 0h1m3 0h2m6 0h1m3 0h1m1 0h1m1 0h4m1 0h3m6 0h2m2 0h2m1 0h1m1 0h1m1 0h5m1 0h3m1 0h2m2 0h1M3 17.5h1m2 0h2m2 0h3m3 0h1m6 0h1m1 0h2m3 0h1m3 0h2m1 0h1m4 0h3m1 0h2m1 0h2m1 0h1m1 0h1m2 0h3m1 0h2m6 0h1M4 18.5h1m3 0h1m4 0h1m4 0h1m1 0h2m1 0h3m3 0h5m1 0h1m2 0h1m1 0h1m3 0h1m1 0h4m2 0h2m1 0h2m1 0h1m4 0h1m3 0h2m1 0h1m1 0h2M3 19.5h2m5 0h6m2 0h2m4 0h3m1 0h1m2 0h3m1 0h1m2 0h3m3 0h3m1 0h1m3 0h1m1 0h1m1 0h1m1 0h2m4 0h8m1 0h1M5 20.5h2m1 0h2m1 0h5m1 0h1m2 0h2m3 0h1m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m2 0h1m5 0h1m2 0h2m1 0h1m1 0h3m4 0h2m1 0h4m1 0h2m1 0h2M2 21.5h3m4 0h4m2 0h3m2 0h1m1 0h1m1 0h1m6 0h1m1 0h2m4 0h1m2 0h2m1 0h1m2 0h4m1 0h3m1 0h3m1 0h2m2 0h1m3 0h1m4 0h1M7 22.5h4m1 0h2m7 0h2m2 0h1m1 0h1m1 0h3m4 0h4m3 0h1m2 0h2m1 0h1m2 0h5m2 0h1m2 0h3m3 0h3m1 0h1M2 23.5h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h4m2 0h2m1 0h2m4 0h3m2 0h3m1 0h1m7 0h1m3 0h2m2 0h1m2 0h1m1 0h5M6 24.5h1m1 0h5m3 0h1m5 0h2m1 0h1m3 0h1m1 0h3m1 0h3m2 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h3m2 0h1m1 0h2m1 0h2m2 0h5m2 0h1M2 25.5h5m5 0h7m1 0h1m9 0h2m4 0h2m1 0h5m2 0h2m3 0h1m2 0h6m1 0h1m9 0h1m1 0h1M2 26.5h1m1 0h9m1 0h1m2 0h1m3 0h3m2 0h6m1 0h1m1 0h1m2 0h3m5 0h6m1 0h1m8 0h1m1 0h7m1 0h1M3 27.5h1m2 0h1m3 0h1m1 0h1m2 0h5m2 0h1m3 0h1m3 0h4m3 0h3m3 0h2m1 0h1m3 0h1m2 0h2m1 0h2m1 0h1m1 0h1m3 0h2m3 0h1M6 28.5h1m1 0h1m1 0h1m1 0h4m3 0h2m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h2m3 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h5m1 0h1m1 0h1m1 0h2m1 0h2M2 29.5h1m1 0h3m3 0h5m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1m1 0h1m4 0h2m1 0h3m3 0h1m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m3 0h1m2 0h2M2 30.5h1m2 0h10m1 0h1m1 0h1m3 0h12m2 0h4m3 0h8m1 0h3m1 0h1m3 0h1m2 0h2m1 0h7m1 0h1M2 31.5h1m1 0h1m1 0h1m2 0h1m3 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h2m1 0h2m1 0h3m4 0h1m2 0h3m2 0h1m1 0h1m2 0h2m2 0h1m2 0h4m2 0h1m2 0h1m1 0h1M2 32.5h1m1 0h6m1 0h2m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m2 0h1m1 0h2m1 0h1m1 0h6m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m3 0h1m2 0h4m4 0h1m1 0h2M2 33.5h1m1 0h3m2 0h2m3 0h2m2 0h1m2 0h2m3 0h1m4 0h1m1 0h3m5 0h3m2 0h1m2 0h1m4 0h6m1 0h1m2 0h2m1 0h2m1 0h1m2 0h1M2 34.5h1m1 0h1m2 0h2m2 0h3m2 0h1m4 0h3m1 0h3m3 0h1m1 0h1m1 0h2m1 0h3m3 0h2m1 0h1m1 0h1m3 0h4m1 0h1m7 0h4m2 0h2M2 35.5h1m4 0h1m2 0h2m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m4 0h2m2 0h1m1 0h2m1 0h2m2 0h2m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m2 0h2M3 36.5h4m1 0h1m2 0h2m1 0h7m1 0h2m1 0h3m8 0h2m2 0h1m4 0h1m2 0h1m1 0h5m3 0h1m3 0h1m1 0h5m2 0h1m1 0h2M2 37.5h1m4 0h1m1 0h1m1 0h1m2 0h2m3 0h1m3 0h1m2 0h2m4 0h6m1 0h1m1 0h4m1 0h1m1 0h3m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m3 0h2m1 0h1M2 38.5h3m1 0h6m2 0h3m2 0h2m1 0h3m2 0h1m2 0h3m5 0h1m6 0h1m4 0h2m2 0h1m1 0h1m1 0h3m4 0h1m3 0h1m1 0h2m1 0h1M2 39.5h1m1 0h2m1 0h1m1 0h1m2 0h2m2 0h3m4 0h1m1 0h3m1 0h4m1 0h1m3 0h2m1 0h4m1 0h5m6 0h2m2 0h2m1 0h1m1 0h2m1 0h1m3 0h1M2 40.5h2m1 0h2m1 0h2m1 0h1m2 0h1m4 0h3m2 0h1m1 0h1m4 0h3m1 0h4m1 0h1m2 0h1m4 0h2m1 0h5m1 0h1m1 0h2m1 0h3m1 0h1m4 0h1m1 0h2M2 41.5h3m2 0h1m1 0h1m1 0h4m1 0h2m2 0h1m2 0h2m1 0h2m4 0h1m1 0h3m1 0h1m2 0h3m2 0h2m1 0h4m1 0h1m2 0h1m3 0h1m3 0h1m1 0h2m1 0h2m1 0h2M2 42.5h1m1 0h1m3 0h1m1 0h2m2 0h1m2 0h1m3 0h3m3 0h1m1 0h4m4 0h2m1 0h1m2 0h1m1 0h1m2 0h1m1 0h4m1 0h2m3 0h1m3 0h4m3 0h4M2 43.5h3m5 0h1m1 0h1m5 0h2m2 0h1m2 0h3m1 0h6m2 0h2m3 0h3m1 0h2m1 0h1m2 0h3m1 0h1m1 0h2m2 0h1m1 0h2m2 0h5M3 44.5h1m1 0h1m1 0h2m2 0h2m2 0h2m3 0h1m1 0h1m4 0h3m1 0h1m4 0h3m1 0h1m2 0h1m6 0h2m1 0h1m1 0h3m2 0h1m1 0h5m2 0h2m2 0h2M4 45.5h1m4 0h3m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h3m2 0h2m1 0h1m1 0h1m1 0h4m2 0h3m1 0h1m2 0h2m1 0h1m3 0h1m2 0h1m1 0h3m1 0h1M2 46.5h1m2 0h6m1 0h6m5 0h2m1 0h8m1 0h1m1 0h2m4 0h8m1 0h2m4 0h3m1 0h2m1 0h6m1 0h2M6 47.5h1m3 0h2m3 0h2m1 0h2m2 0h1m1 0h1m1 0h1m3 0h1m1 0h4m1 0h1m5 0h4m3 0h1m1 0h3m3 0h3m1 0h1m1 0h3m3 0h2M3 48.5h4m1 0h1m1 0h1m2 0h1m2 0h3m1 0h1m4 0h2m1 0h1m1 0h2m3 0h3m2 0h4m2 0h1m1 0h1m1 0h2m1 0h4m5 0h5m1 0h1m1 0h2m1 0h2M2 49.5h5m3 0h1m2 0h2m1 0h3m1 0h1m1 0h3m1 0h1m3 0h2m3 0h1m4 0h1m1 0h1m1 0h3m3 0h1m1 0h1m1 0h5m2 0h1m1 0h4m3 0h1m2 0h2M2 50.5h1m3 0h8m1 0h1m2 0h1m1 0h4m1 0h9m2 0h4m4 0h1m1 0h5m1 0h2m1 0h2m2 0h2m2 0h2m1 0h5m1 0h1M2 51.5h3m5 0h1m1 0h1m3 0h2m1 0h1m2 0h1m1 0h1m4 0h1m1 0h2m1 0h2m1 0h3m2 0h4m1 0h2m1 0h1m7 0h2m6 0h1M3 52.5h4m1 0h4m2 0h2m1 0h2m1 0h2m4 0h2m1 0h2m4 0h4m1 0h2m1 0h1m1 0h3m1 0h5m1 0h2m6 0h4m1 0h2m4 0h1M3 53.5h2m1 0h1m2 0h1m1 0h4m1 0h1m3 0h1m3 0h1m3 0h1m3 0h6m2 0h3m1 0h2m2 0h1m1 0h1m2 0h2m1 0h4m1 0h1m3 0h3m1 0h1M8 54.5h2m3 0h3m1 0h1m3 0h1m3 0h4m7 0h4m7 0h1m1 0h2m1 0h2m2 0h1m6 0h1m1 0h1m1 0h2m1 0h1m1 0h1M3 55.5h2m1 0h2m2 0h3m2 0h3m2 0h1m2 0h3m2 0h1m1 0h1m1 0h2m3 0h3m4 0h1m2 0h2m1 0h1m1 0h2m1 0h2m3 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h2M3 56.5h1m1 0h5m9 0h1m1 0h1m1 0h1m1 0h1m1 0h2m4 0h4m3 0h1m1 0h1m2 0h3m1 0h6m2 0h1m4 0h4m2 0h5M2 57.5h1m6 0h3m1 0h1m1 0h1m1 0h2m2 0h2m2 0h1m5 0h4m4 0h1m2 0h1m1 0h1m3 0h1m1 0h3m1 0h4m1 0h1m1 0h1m3 0h4m1 0h2m2 0h1M2 58.5h2m1 0h1m1 0h2m5 0h1m1 0h1m3 0h4m7 0h2m2 0h1m2 0h2m8 0h1m2 0h3m1 0h2m2 0h2m1 0h2m3 0h2m1 0h3m1 0h1M2 59.5h3m1 0h2m2 0h2m1 0h2m1 0h2m1 0h2m3 0h5m1 0h6m1 0h1m1 0h1m2 0h3m2 0h1m1 0h2m1 0h2m2 0h2m1 0h2m3 0h1m4 0h1M3 60.5h1m2 0h1m1 0h4m1 0h2m1 0h1m2 0h2m3 0h1m4 0h2m4 0h2m1 0h1m3 0h1m2 0h4m2 0h2m2 0h2m3 0h4m1 0h1m1 0h3m1 0h1m1 0h2M3 61.5h1m2 0h2m3 0h3m1 0h1m1 0h1m2 0h2m2 0h2m1 0h2m10 0h1m1 0h4m3 0h3m3 0h1m1 0h3m1 0h3m2 0h2m1 0h3m2 0h2M2 62.5h2m1 0h2m1 0h5m3 0h2m4 0h2m8 0h2m1 0h4m1 0h1m3 0h1m2 0h2m4 0h3m4 0h1m6 0h2m1 0h3m1 0h1M2 63.5h1m1 0h4m2 0h3m6 0h1m1 0h1m3 0h4m3 0h3m4 0h1m2 0h3m5 0h1m1 0h2m4 0h3m10 0h1M2 64.5h2m1 0h1m1 0h2m3 0h5m1 0h1m2 0h3m2 0h2m1 0h3m1 0h2m1 0h2m2 0h1m5 0h4m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h7m1 0h1m1 0h3M5 65.5h2m4 0h2m1 0h2m1 0h10m1 0h2m1 0h2m1 0h2m3 0h1m2 0h1m1 0h2m6 0h2m3 0h5m1 0h1m1 0h4m1 0h2m2 0h1M2 66.5h1m3 0h1m1 0h1m4 0h1m1 0h1m5 0h4m1 0h6m3 0h5m6 0h5m3 0h3m1 0h1m3 0h1m2 0h6m1 0h3M10 67.5h1m1 0h4m1 0h1m1 0h1m5 0h2m3 0h3m2 0h1m2 0h1m4 0h2m1 0h1m3 0h1m1 0h5m2 0h1m1 0h1m2 0h3m3 0h2m1 0h1M2 68.5h7m1 0h1m1 0h1m1 0h1m4 0h2m2 0h1m1 0h2m1 0h1m1 0h2m1 0h4m1 0h1m1 0h1m5 0h1m1 0h1m1 0h4m3 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1M2 69.5h1m5 0h1m6 0h3m1 0h1m2 0h2m2 0h1m3 0h1m1 0h5m5 0h2m2 0h1m3 0h1m1 0h1m3 0h3m2 0h1m1 0h2m1 0h1m3 0h1M2 70.5h1m1 0h3m1 0h1m1 0h3m2 0h2m2 0h3m1 0h2m1 0h5m6 0h3m1 0h1m3 0h7m2 0h3m2 0h1m2 0h1m2 0h8m1 0h1M2 71.5h1m1 0h3m1 0h1m1 0h3m1 0h2m7 0h1m1 0h2m1 0h2m1 0h5m6 0h7m1 0h1m3 0h2m3 0h1m6 0h3m1 0h1m1 0h1m1 0h1M2 72.5h1m1 0h3m1 0h1m1 0h4m2 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h2m3 0h3m1 0h2m2 0h2m3 0h5m4 0h1m1 0h1m2 0h1M2 73.5h1m5 0h1m1 0h2m2 0h2m1 0h2m1 0h1m2 0h5m1 0h4m4 0h1m3 0h4m1 0h4m4 0h1m1 0h2m1 0h2m4 0h2m1 0h1m5 0h1M2 74.5h7m1 0h1m1 0h3m2 0h1m3 0h3m2 0h3m2 0h1m1 0h1m4 0h4m1 0h1m6 0h4m1 0h2m1 0h1m3 0h1m4 0h4m1 0h3"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>JSON long</span>
+              <small>17.5 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 17.5 mm • Module: ~0.23 mm</div>
+        </div>
+      
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:15mm;height:15mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 77 77" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h77v77H0z"/><path stroke="#000000" d="M2 2.5h7m10 0h1m4 0h1m1 0h1m1 0h1m2 0h2m2 0h1m3 0h1m4 0h1m1 0h1m1 0h1m1 0h1m6 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h7M2 3.5h1m5 0h1m1 0h2m4 0h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m1 0h3m2 0h1m3 0h1m1 0h5m1 0h2m5 0h3m3 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h1m7 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m3 0h3m1 0h4m1 0h1m2 0h1m1 0h3m2 0h2m6 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m1 0h5m2 0h7m4 0h3m3 0h3m4 0h1m3 0h3m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h1m5 0h1m2 0h7m4 0h1m1 0h1m1 0h2m1 0h7m2 0h2m2 0h5m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m1 0h1m3 0h1m2 0h2m2 0h2m1 0h1m3 0h3m3 0h1m1 0h1m1 0h2m3 0h2m3 0h2m1 0h3m1 0h2m1 0h3m1 0h1m3 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M14 9.5h3m1 0h2m1 0h1m1 0h2m1 0h1m3 0h1m2 0h3m4 0h3m1 0h1m1 0h1m3 0h1m3 0h1m1 0h6m3 0h2M2 10.5h5m1 0h4m2 0h5m1 0h5m1 0h7m4 0h3m3 0h2m1 0h6m1 0h1m1 0h2m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1M3 11.5h1m2 0h2m4 0h4m2 0h2m6 0h1m1 0h1m2 0h3m3 0h2m3 0h1m1 0h1m1 0h1m5 0h2m2 0h1m1 0h3m9 0h2M5 12.5h4m1 0h1m1 0h1m1 0h1m5 0h2m1 0h1m1 0h1m1 0h6m2 0h2m3 0h3m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h4m2 0h1m1 0h3m1 0h1M3 13.5h1m2 0h2m1 0h2m3 0h1m1 0h3m1 0h1m1 0h3m3 0h1m1 0h3m1 0h2m3 0h2m1 0h2m1 0h1m4 0h1m1 0h1m2 0h7m3 0h2m2 0h1m4 0h1M4 14.5h1m1 0h4m2 0h1m2 0h2m1 0h1m1 0h1m2 0h1m2 0h4m3 0h1m1 0h2m1 0h2m3 0h1m2 0h2m1 0h2m2 0h2m3 0h1m5 0h1m1 0h1m5 0h2M2 15.5h1m1 0h2m1 0h1m4 0h1m4 0h1m1 0h1m2 0h1m1 0h3m2 0h1m1 0h2m4 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h2m3 0h5m2 0h2m1 0h4M2 16.5h2m1 0h1m2 0h2m1 0h2m2 0h1m3 0h2m6 0h1m3 0h1m1 0h1m1 0h4m1 0h3m6 0h2m2 0h2m1 0h1m1 0h1m1 0h5m1 0h3m1 0h2m2 0h1M3 17.5h1m2 0h2m2 0h3m3 0h1m6 0h1m1 0h2m3 0h1m3 0h2m1 0h1m4 0h3m1 0h2m1 0h2m1 0h1m1 0h1m2 0h3m1 0h2m6 0h1M4 18.5h1m3 0h1m4 0h1m4 0h1m1 0h2m1 0h3m3 0h5m1 0h1m2 0h1m1 0h1m3 0h1m1 0h4m2 0h2m1 0h2m1 0h1m4 0h1m3 0h2m1 0h1m1 0h2M3 19.5h2m5 0h6m2 0h2m4 0h3m1 0h1m2 0h3m1 0h1m2 0h3m3 0h3m1 0h1m3 0h1m1 0h1m1 0h1m1 0h2m4 0h8m1 0h1M5 20.5h2m1 0h2m1 0h5m1 0h1m2 0h2m3 0h1m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m2 0h1m5 0h1m2 0h2m1 0h1m1 0h3m4 0h2m1 0h4m1 0h2m1 0h2M2 21.5h3m4 0h4m2 0h3m2 0h1m1 0h1m1 0h1m6 0h1m1 0h2m4 0h1m2 0h2m1 0h1m2 0h4m1 0h3m1 0h3m1 0h2m2 0h1m3 0h1m4 0h1M7 22.5h4m1 0h2m7 0h2m2 0h1m1 0h1m1 0h3m4 0h4m3 0h1m2 0h2m1 0h1m2 0h5m2 0h1m2 0h3m3 0h3m1 0h1M2 23.5h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h4m2 0h2m1 0h2m4 0h3m2 0h3m1 0h1m7 0h1m3 0h2m2 0h1m2 0h1m1 0h5M6 24.5h1m1 0h5m3 0h1m5 0h2m1 0h1m3 0h1m1 0h3m1 0h3m2 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h3m2 0h1m1 0h2m1 0h2m2 0h5m2 0h1M2 25.5h5m5 0h7m1 0h1m9 0h2m4 0h2m1 0h5m2 0h2m3 0h1m2 0h6m1 0h1m9 0h1m1 0h1M2 26.5h1m1 0h9m1 0h1m2 0h1m3 0h3m2 0h6m1 0h1m1 0h1m2 0h3m5 0h6m1 0h1m8 0h1m1 0h7m1 0h1M3 27.5h1m2 0h1m3 0h1m1 0h1m2 0h5m2 0h1m3 0h1m3 0h4m3 0h3m3 0h2m1 0h1m3 0h1m2 0h2m1 0h2m1 0h1m1 0h1m3 0h2m3 0h1M6 28.5h1m1 0h1m1 0h1m1 0h4m3 0h2m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h2m3 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h5m1 0h1m1 0h1m1 0h2m1 0h2M2 29.5h1m1 0h3m3 0h5m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1m1 0h1m4 0h2m1 0h3m3 0h1m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m3 0h1m2 0h2M2 30.5h1m2 0h10m1 0h1m1 0h1m3 0h12m2 0h4m3 0h8m1 0h3m1 0h1m3 0h1m2 0h2m1 0h7m1 0h1M2 31.5h1m1 0h1m1 0h1m2 0h1m3 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h2m1 0h2m1 0h3m4 0h1m2 0h3m2 0h1m1 0h1m2 0h2m2 0h1m2 0h4m2 0h1m2 0h1m1 0h1M2 32.5h1m1 0h6m1 0h2m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m2 0h1m1 0h2m1 0h1m1 0h6m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m3 0h1m2 0h4m4 0h1m1 0h2M2 33.5h1m1 0h3m2 0h2m3 0h2m2 0h1m2 0h2m3 0h1m4 0h1m1 0h3m5 0h3m2 0h1m2 0h1m4 0h6m1 0h1m2 0h2m1 0h2m1 0h1m2 0h1M2 34.5h1m1 0h1m2 0h2m2 0h3m2 0h1m4 0h3m1 0h3m3 0h1m1 0h1m1 0h2m1 0h3m3 0h2m1 0h1m1 0h1m3 0h4m1 0h1m7 0h4m2 0h2M2 35.5h1m4 0h1m2 0h2m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m4 0h2m2 0h1m1 0h2m1 0h2m2 0h2m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m2 0h2M3 36.5h4m1 0h1m2 0h2m1 0h7m1 0h2m1 0h3m8 0h2m2 0h1m4 0h1m2 0h1m1 0h5m3 0h1m3 0h1m1 0h5m2 0h1m1 0h2M2 37.5h1m4 0h1m1 0h1m1 0h1m2 0h2m3 0h1m3 0h1m2 0h2m4 0h6m1 0h1m1 0h4m1 0h1m1 0h3m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m3 0h2m1 0h1M2 38.5h3m1 0h6m2 0h3m2 0h2m1 0h3m2 0h1m2 0h3m5 0h1m6 0h1m4 0h2m2 0h1m1 0h1m1 0h3m4 0h1m3 0h1m1 0h2m1 0h1M2 39.5h1m1 0h2m1 0h1m1 0h1m2 0h2m2 0h3m4 0h1m1 0h3m1 0h4m1 0h1m3 0h2m1 0h4m1 0h5m6 0h2m2 0h2m1 0h1m1 0h2m1 0h1m3 0h1M2 40.5h2m1 0h2m1 0h2m1 0h1m2 0h1m4 0h3m2 0h1m1 0h1m4 0h3m1 0h4m1 0h1m2 0h1m4 0h2m1 0h5m1 0h1m1 0h2m1 0h3m1 0h1m4 0h1m1 0h2M2 41.5h3m2 0h1m1 0h1m1 0h4m1 0h2m2 0h1m2 0h2m1 0h2m4 0h1m1 0h3m1 0h1m2 0h3m2 0h2m1 0h4m1 0h1m2 0h1m3 0h1m3 0h1m1 0h2m1 0h2m1 0h2M2 42.5h1m1 0h1m3 0h1m1 0h2m2 0h1m2 0h1m3 0h3m3 0h1m1 0h4m4 0h2m1 0h1m2 0h1m1 0h1m2 0h1m1 0h4m1 0h2m3 0h1m3 0h4m3 0h4M2 43.5h3m5 0h1m1 0h1m5 0h2m2 0h1m2 0h3m1 0h6m2 0h2m3 0h3m1 0h2m1 0h1m2 0h3m1 0h1m1 0h2m2 0h1m1 0h2m2 0h5M3 44.5h1m1 0h1m1 0h2m2 0h2m2 0h2m3 0h1m1 0h1m4 0h3m1 0h1m4 0h3m1 0h1m2 0h1m6 0h2m1 0h1m1 0h3m2 0h1m1 0h5m2 0h2m2 0h2M4 45.5h1m4 0h3m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h3m2 0h2m1 0h1m1 0h1m1 0h4m2 0h3m1 0h1m2 0h2m1 0h1m3 0h1m2 0h1m1 0h3m1 0h1M2 46.5h1m2 0h6m1 0h6m5 0h2m1 0h8m1 0h1m1 0h2m4 0h8m1 0h2m4 0h3m1 0h2m1 0h6m1 0h2M6 47.5h1m3 0h2m3 0h2m1 0h2m2 0h1m1 0h1m1 0h1m3 0h1m1 0h4m1 0h1m5 0h4m3 0h1m1 0h3m3 0h3m1 0h1m1 0h3m3 0h2M3 48.5h4m1 0h1m1 0h1m2 0h1m2 0h3m1 0h1m4 0h2m1 0h1m1 0h2m3 0h3m2 0h4m2 0h1m1 0h1m1 0h2m1 0h4m5 0h5m1 0h1m1 0h2m1 0h2M2 49.5h5m3 0h1m2 0h2m1 0h3m1 0h1m1 0h3m1 0h1m3 0h2m3 0h1m4 0h1m1 0h1m1 0h3m3 0h1m1 0h1m1 0h5m2 0h1m1 0h4m3 0h1m2 0h2M2 50.5h1m3 0h8m1 0h1m2 0h1m1 0h4m1 0h9m2 0h4m4 0h1m1 0h5m1 0h2m1 0h2m2 0h2m2 0h2m1 0h5m1 0h1M2 51.5h3m5 0h1m1 0h1m3 0h2m1 0h1m2 0h1m1 0h1m4 0h1m1 0h2m1 0h2m1 0h3m2 0h4m1 0h2m1 0h1m7 0h2m6 0h1M3 52.5h4m1 0h4m2 0h2m1 0h2m1 0h2m4 0h2m1 0h2m4 0h4m1 0h2m1 0h1m1 0h3m1 0h5m1 0h2m6 0h4m1 0h2m4 0h1M3 53.5h2m1 0h1m2 0h1m1 0h4m1 0h1m3 0h1m3 0h1m3 0h1m3 0h6m2 0h3m1 0h2m2 0h1m1 0h1m2 0h2m1 0h4m1 0h1m3 0h3m1 0h1M8 54.5h2m3 0h3m1 0h1m3 0h1m3 0h4m7 0h4m7 0h1m1 0h2m1 0h2m2 0h1m6 0h1m1 0h1m1 0h2m1 0h1m1 0h1M3 55.5h2m1 0h2m2 0h3m2 0h3m2 0h1m2 0h3m2 0h1m1 0h1m1 0h2m3 0h3m4 0h1m2 0h2m1 0h1m1 0h2m1 0h2m3 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h2M3 56.5h1m1 0h5m9 0h1m1 0h1m1 0h1m1 0h1m1 0h2m4 0h4m3 0h1m1 0h1m2 0h3m1 0h6m2 0h1m4 0h4m2 0h5M2 57.5h1m6 0h3m1 0h1m1 0h1m1 0h2m2 0h2m2 0h1m5 0h4m4 0h1m2 0h1m1 0h1m3 0h1m1 0h3m1 0h4m1 0h1m1 0h1m3 0h4m1 0h2m2 0h1M2 58.5h2m1 0h1m1 0h2m5 0h1m1 0h1m3 0h4m7 0h2m2 0h1m2 0h2m8 0h1m2 0h3m1 0h2m2 0h2m1 0h2m3 0h2m1 0h3m1 0h1M2 59.5h3m1 0h2m2 0h2m1 0h2m1 0h2m1 0h2m3 0h5m1 0h6m1 0h1m1 0h1m2 0h3m2 0h1m1 0h2m1 0h2m2 0h2m1 0h2m3 0h1m4 0h1M3 60.5h1m2 0h1m1 0h4m1 0h2m1 0h1m2 0h2m3 0h1m4 0h2m4 0h2m1 0h1m3 0h1m2 0h4m2 0h2m2 0h2m3 0h4m1 0h1m1 0h3m1 0h1m1 0h2M3 61.5h1m2 0h2m3 0h3m1 0h1m1 0h1m2 0h2m2 0h2m1 0h2m10 0h1m1 0h4m3 0h3m3 0h1m1 0h3m1 0h3m2 0h2m1 0h3m2 0h2M2 62.5h2m1 0h2m1 0h5m3 0h2m4 0h2m8 0h2m1 0h4m1 0h1m3 0h1m2 0h2m4 0h3m4 0h1m6 0h2m1 0h3m1 0h1M2 63.5h1m1 0h4m2 0h3m6 0h1m1 0h1m3 0h4m3 0h3m4 0h1m2 0h3m5 0h1m1 0h2m4 0h3m10 0h1M2 64.5h2m1 0h1m1 0h2m3 0h5m1 0h1m2 0h3m2 0h2m1 0h3m1 0h2m1 0h2m2 0h1m5 0h4m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h7m1 0h1m1 0h3M5 65.5h2m4 0h2m1 0h2m1 0h10m1 0h2m1 0h2m1 0h2m3 0h1m2 0h1m1 0h2m6 0h2m3 0h5m1 0h1m1 0h4m1 0h2m2 0h1M2 66.5h1m3 0h1m1 0h1m4 0h1m1 0h1m5 0h4m1 0h6m3 0h5m6 0h5m3 0h3m1 0h1m3 0h1m2 0h6m1 0h3M10 67.5h1m1 0h4m1 0h1m1 0h1m5 0h2m3 0h3m2 0h1m2 0h1m4 0h2m1 0h1m3 0h1m1 0h5m2 0h1m1 0h1m2 0h3m3 0h2m1 0h1M2 68.5h7m1 0h1m1 0h1m1 0h1m4 0h2m2 0h1m1 0h2m1 0h1m1 0h2m1 0h4m1 0h1m1 0h1m5 0h1m1 0h1m1 0h4m3 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1M2 69.5h1m5 0h1m6 0h3m1 0h1m2 0h2m2 0h1m3 0h1m1 0h5m5 0h2m2 0h1m3 0h1m1 0h1m3 0h3m2 0h1m1 0h2m1 0h1m3 0h1M2 70.5h1m1 0h3m1 0h1m1 0h3m2 0h2m2 0h3m1 0h2m1 0h5m6 0h3m1 0h1m3 0h7m2 0h3m2 0h1m2 0h1m2 0h8m1 0h1M2 71.5h1m1 0h3m1 0h1m1 0h3m1 0h2m7 0h1m1 0h2m1 0h2m1 0h5m6 0h7m1 0h1m3 0h2m3 0h1m6 0h3m1 0h1m1 0h1m1 0h1M2 72.5h1m1 0h3m1 0h1m1 0h4m2 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h2m3 0h3m1 0h2m2 0h2m3 0h5m4 0h1m1 0h1m2 0h1M2 73.5h1m5 0h1m1 0h2m2 0h2m1 0h2m1 0h1m2 0h5m1 0h4m4 0h1m3 0h4m1 0h4m4 0h1m1 0h2m1 0h2m4 0h2m1 0h1m5 0h1M2 74.5h7m1 0h1m1 0h3m2 0h1m3 0h3m2 0h3m2 0h1m1 0h1m4 0h4m1 0h1m6 0h4m1 0h2m1 0h1m3 0h1m4 0h4m1 0h3"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>JSON long</span>
+              <small>15 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 15 mm • Module: ~0.19 mm</div>
+        </div>
+      
+        <div class="label-wrap">
+          <div class="label-30x175">
+            <div class="qr-box" style="width:13.5mm;height:13.5mm;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 77 77" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h77v77H0z"/><path stroke="#000000" d="M2 2.5h7m10 0h1m4 0h1m1 0h1m1 0h1m2 0h2m2 0h1m3 0h1m4 0h1m1 0h1m1 0h1m1 0h1m6 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h7M2 3.5h1m5 0h1m1 0h2m4 0h1m2 0h2m2 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m1 0h3m2 0h1m3 0h1m1 0h5m1 0h2m5 0h3m3 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m2 0h1m7 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m3 0h3m1 0h4m1 0h1m2 0h1m1 0h3m2 0h2m6 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h1m1 0h5m2 0h7m4 0h3m3 0h3m4 0h1m3 0h3m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m4 0h1m1 0h1m1 0h1m5 0h1m2 0h7m4 0h1m1 0h1m1 0h2m1 0h7m2 0h2m2 0h5m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m1 0h1m3 0h1m2 0h2m2 0h2m1 0h1m3 0h3m3 0h1m1 0h1m1 0h2m3 0h2m3 0h2m1 0h3m1 0h2m1 0h3m1 0h1m3 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M14 9.5h3m1 0h2m1 0h1m1 0h2m1 0h1m3 0h1m2 0h3m4 0h3m1 0h1m1 0h1m3 0h1m3 0h1m1 0h6m3 0h2M2 10.5h5m1 0h4m2 0h5m1 0h5m1 0h7m4 0h3m3 0h2m1 0h6m1 0h1m1 0h2m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1M3 11.5h1m2 0h2m4 0h4m2 0h2m6 0h1m1 0h1m2 0h3m3 0h2m3 0h1m1 0h1m1 0h1m5 0h2m2 0h1m1 0h3m9 0h2M5 12.5h4m1 0h1m1 0h1m1 0h1m5 0h2m1 0h1m1 0h1m1 0h6m2 0h2m3 0h3m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h4m2 0h1m1 0h3m1 0h1M3 13.5h1m2 0h2m1 0h2m3 0h1m1 0h3m1 0h1m1 0h3m3 0h1m1 0h3m1 0h2m3 0h2m1 0h2m1 0h1m4 0h1m1 0h1m2 0h7m3 0h2m2 0h1m4 0h1M4 14.5h1m1 0h4m2 0h1m2 0h2m1 0h1m1 0h1m2 0h1m2 0h4m3 0h1m1 0h2m1 0h2m3 0h1m2 0h2m1 0h2m2 0h2m3 0h1m5 0h1m1 0h1m5 0h2M2 15.5h1m1 0h2m1 0h1m4 0h1m4 0h1m1 0h1m2 0h1m1 0h3m2 0h1m1 0h2m4 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h2m3 0h5m2 0h2m1 0h4M2 16.5h2m1 0h1m2 0h2m1 0h2m2 0h1m3 0h2m6 0h1m3 0h1m1 0h1m1 0h4m1 0h3m6 0h2m2 0h2m1 0h1m1 0h1m1 0h5m1 0h3m1 0h2m2 0h1M3 17.5h1m2 0h2m2 0h3m3 0h1m6 0h1m1 0h2m3 0h1m3 0h2m1 0h1m4 0h3m1 0h2m1 0h2m1 0h1m1 0h1m2 0h3m1 0h2m6 0h1M4 18.5h1m3 0h1m4 0h1m4 0h1m1 0h2m1 0h3m3 0h5m1 0h1m2 0h1m1 0h1m3 0h1m1 0h4m2 0h2m1 0h2m1 0h1m4 0h1m3 0h2m1 0h1m1 0h2M3 19.5h2m5 0h6m2 0h2m4 0h3m1 0h1m2 0h3m1 0h1m2 0h3m3 0h3m1 0h1m3 0h1m1 0h1m1 0h1m1 0h2m4 0h8m1 0h1M5 20.5h2m1 0h2m1 0h5m1 0h1m2 0h2m3 0h1m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m2 0h1m5 0h1m2 0h2m1 0h1m1 0h3m4 0h2m1 0h4m1 0h2m1 0h2M2 21.5h3m4 0h4m2 0h3m2 0h1m1 0h1m1 0h1m6 0h1m1 0h2m4 0h1m2 0h2m1 0h1m2 0h4m1 0h3m1 0h3m1 0h2m2 0h1m3 0h1m4 0h1M7 22.5h4m1 0h2m7 0h2m2 0h1m1 0h1m1 0h3m4 0h4m3 0h1m2 0h2m1 0h1m2 0h5m2 0h1m2 0h3m3 0h3m1 0h1M2 23.5h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h4m2 0h2m1 0h2m4 0h3m2 0h3m1 0h1m7 0h1m3 0h2m2 0h1m2 0h1m1 0h5M6 24.5h1m1 0h5m3 0h1m5 0h2m1 0h1m3 0h1m1 0h3m1 0h3m2 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h3m2 0h1m1 0h2m1 0h2m2 0h5m2 0h1M2 25.5h5m5 0h7m1 0h1m9 0h2m4 0h2m1 0h5m2 0h2m3 0h1m2 0h6m1 0h1m9 0h1m1 0h1M2 26.5h1m1 0h9m1 0h1m2 0h1m3 0h3m2 0h6m1 0h1m1 0h1m2 0h3m5 0h6m1 0h1m8 0h1m1 0h7m1 0h1M3 27.5h1m2 0h1m3 0h1m1 0h1m2 0h5m2 0h1m3 0h1m3 0h4m3 0h3m3 0h2m1 0h1m3 0h1m2 0h2m1 0h2m1 0h1m1 0h1m3 0h2m3 0h1M6 28.5h1m1 0h1m1 0h1m1 0h4m3 0h2m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h2m3 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h5m1 0h1m1 0h1m1 0h2m1 0h2M2 29.5h1m1 0h3m3 0h5m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1m1 0h1m4 0h2m1 0h3m3 0h1m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h2m3 0h1m2 0h2M2 30.5h1m2 0h10m1 0h1m1 0h1m3 0h12m2 0h4m3 0h8m1 0h3m1 0h1m3 0h1m2 0h2m1 0h7m1 0h1M2 31.5h1m1 0h1m1 0h1m2 0h1m3 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h2m1 0h2m1 0h3m4 0h1m2 0h3m2 0h1m1 0h1m2 0h2m2 0h1m2 0h4m2 0h1m2 0h1m1 0h1M2 32.5h1m1 0h6m1 0h2m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m2 0h1m1 0h2m1 0h1m1 0h6m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m3 0h1m2 0h4m4 0h1m1 0h2M2 33.5h1m1 0h3m2 0h2m3 0h2m2 0h1m2 0h2m3 0h1m4 0h1m1 0h3m5 0h3m2 0h1m2 0h1m4 0h6m1 0h1m2 0h2m1 0h2m1 0h1m2 0h1M2 34.5h1m1 0h1m2 0h2m2 0h3m2 0h1m4 0h3m1 0h3m3 0h1m1 0h1m1 0h2m1 0h3m3 0h2m1 0h1m1 0h1m3 0h4m1 0h1m7 0h4m2 0h2M2 35.5h1m4 0h1m2 0h2m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m4 0h2m2 0h1m1 0h2m1 0h2m2 0h2m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m2 0h2M3 36.5h4m1 0h1m2 0h2m1 0h7m1 0h2m1 0h3m8 0h2m2 0h1m4 0h1m2 0h1m1 0h5m3 0h1m3 0h1m1 0h5m2 0h1m1 0h2M2 37.5h1m4 0h1m1 0h1m1 0h1m2 0h2m3 0h1m3 0h1m2 0h2m4 0h6m1 0h1m1 0h4m1 0h1m1 0h3m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m3 0h2m1 0h1M2 38.5h3m1 0h6m2 0h3m2 0h2m1 0h3m2 0h1m2 0h3m5 0h1m6 0h1m4 0h2m2 0h1m1 0h1m1 0h3m4 0h1m3 0h1m1 0h2m1 0h1M2 39.5h1m1 0h2m1 0h1m1 0h1m2 0h2m2 0h3m4 0h1m1 0h3m1 0h4m1 0h1m3 0h2m1 0h4m1 0h5m6 0h2m2 0h2m1 0h1m1 0h2m1 0h1m3 0h1M2 40.5h2m1 0h2m1 0h2m1 0h1m2 0h1m4 0h3m2 0h1m1 0h1m4 0h3m1 0h4m1 0h1m2 0h1m4 0h2m1 0h5m1 0h1m1 0h2m1 0h3m1 0h1m4 0h1m1 0h2M2 41.5h3m2 0h1m1 0h1m1 0h4m1 0h2m2 0h1m2 0h2m1 0h2m4 0h1m1 0h3m1 0h1m2 0h3m2 0h2m1 0h4m1 0h1m2 0h1m3 0h1m3 0h1m1 0h2m1 0h2m1 0h2M2 42.5h1m1 0h1m3 0h1m1 0h2m2 0h1m2 0h1m3 0h3m3 0h1m1 0h4m4 0h2m1 0h1m2 0h1m1 0h1m2 0h1m1 0h4m1 0h2m3 0h1m3 0h4m3 0h4M2 43.5h3m5 0h1m1 0h1m5 0h2m2 0h1m2 0h3m1 0h6m2 0h2m3 0h3m1 0h2m1 0h1m2 0h3m1 0h1m1 0h2m2 0h1m1 0h2m2 0h5M3 44.5h1m1 0h1m1 0h2m2 0h2m2 0h2m3 0h1m1 0h1m4 0h3m1 0h1m4 0h3m1 0h1m2 0h1m6 0h2m1 0h1m1 0h3m2 0h1m1 0h5m2 0h2m2 0h2M4 45.5h1m4 0h3m2 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h3m2 0h2m1 0h1m1 0h1m1 0h4m2 0h3m1 0h1m2 0h2m1 0h1m3 0h1m2 0h1m1 0h3m1 0h1M2 46.5h1m2 0h6m1 0h6m5 0h2m1 0h8m1 0h1m1 0h2m4 0h8m1 0h2m4 0h3m1 0h2m1 0h6m1 0h2M6 47.5h1m3 0h2m3 0h2m1 0h2m2 0h1m1 0h1m1 0h1m3 0h1m1 0h4m1 0h1m5 0h4m3 0h1m1 0h3m3 0h3m1 0h1m1 0h3m3 0h2M3 48.5h4m1 0h1m1 0h1m2 0h1m2 0h3m1 0h1m4 0h2m1 0h1m1 0h2m3 0h3m2 0h4m2 0h1m1 0h1m1 0h2m1 0h4m5 0h5m1 0h1m1 0h2m1 0h2M2 49.5h5m3 0h1m2 0h2m1 0h3m1 0h1m1 0h3m1 0h1m3 0h2m3 0h1m4 0h1m1 0h1m1 0h3m3 0h1m1 0h1m1 0h5m2 0h1m1 0h4m3 0h1m2 0h2M2 50.5h1m3 0h8m1 0h1m2 0h1m1 0h4m1 0h9m2 0h4m4 0h1m1 0h5m1 0h2m1 0h2m2 0h2m2 0h2m1 0h5m1 0h1M2 51.5h3m5 0h1m1 0h1m3 0h2m1 0h1m2 0h1m1 0h1m4 0h1m1 0h2m1 0h2m1 0h3m2 0h4m1 0h2m1 0h1m7 0h2m6 0h1M3 52.5h4m1 0h4m2 0h2m1 0h2m1 0h2m4 0h2m1 0h2m4 0h4m1 0h2m1 0h1m1 0h3m1 0h5m1 0h2m6 0h4m1 0h2m4 0h1M3 53.5h2m1 0h1m2 0h1m1 0h4m1 0h1m3 0h1m3 0h1m3 0h1m3 0h6m2 0h3m1 0h2m2 0h1m1 0h1m2 0h2m1 0h4m1 0h1m3 0h3m1 0h1M8 54.5h2m3 0h3m1 0h1m3 0h1m3 0h4m7 0h4m7 0h1m1 0h2m1 0h2m2 0h1m6 0h1m1 0h1m1 0h2m1 0h1m1 0h1M3 55.5h2m1 0h2m2 0h3m2 0h3m2 0h1m2 0h3m2 0h1m1 0h1m1 0h2m3 0h3m4 0h1m2 0h2m1 0h1m1 0h2m1 0h2m3 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h2M3 56.5h1m1 0h5m9 0h1m1 0h1m1 0h1m1 0h1m1 0h2m4 0h4m3 0h1m1 0h1m2 0h3m1 0h6m2 0h1m4 0h4m2 0h5M2 57.5h1m6 0h3m1 0h1m1 0h1m1 0h2m2 0h2m2 0h1m5 0h4m4 0h1m2 0h1m1 0h1m3 0h1m1 0h3m1 0h4m1 0h1m1 0h1m3 0h4m1 0h2m2 0h1M2 58.5h2m1 0h1m1 0h2m5 0h1m1 0h1m3 0h4m7 0h2m2 0h1m2 0h2m8 0h1m2 0h3m1 0h2m2 0h2m1 0h2m3 0h2m1 0h3m1 0h1M2 59.5h3m1 0h2m2 0h2m1 0h2m1 0h2m1 0h2m3 0h5m1 0h6m1 0h1m1 0h1m2 0h3m2 0h1m1 0h2m1 0h2m2 0h2m1 0h2m3 0h1m4 0h1M3 60.5h1m2 0h1m1 0h4m1 0h2m1 0h1m2 0h2m3 0h1m4 0h2m4 0h2m1 0h1m3 0h1m2 0h4m2 0h2m2 0h2m3 0h4m1 0h1m1 0h3m1 0h1m1 0h2M3 61.5h1m2 0h2m3 0h3m1 0h1m1 0h1m2 0h2m2 0h2m1 0h2m10 0h1m1 0h4m3 0h3m3 0h1m1 0h3m1 0h3m2 0h2m1 0h3m2 0h2M2 62.5h2m1 0h2m1 0h5m3 0h2m4 0h2m8 0h2m1 0h4m1 0h1m3 0h1m2 0h2m4 0h3m4 0h1m6 0h2m1 0h3m1 0h1M2 63.5h1m1 0h4m2 0h3m6 0h1m1 0h1m3 0h4m3 0h3m4 0h1m2 0h3m5 0h1m1 0h2m4 0h3m10 0h1M2 64.5h2m1 0h1m1 0h2m3 0h5m1 0h1m2 0h3m2 0h2m1 0h3m1 0h2m1 0h2m2 0h1m5 0h4m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h7m1 0h1m1 0h3M5 65.5h2m4 0h2m1 0h2m1 0h10m1 0h2m1 0h2m1 0h2m3 0h1m2 0h1m1 0h2m6 0h2m3 0h5m1 0h1m1 0h4m1 0h2m2 0h1M2 66.5h1m3 0h1m1 0h1m4 0h1m1 0h1m5 0h4m1 0h6m3 0h5m6 0h5m3 0h3m1 0h1m3 0h1m2 0h6m1 0h3M10 67.5h1m1 0h4m1 0h1m1 0h1m5 0h2m3 0h3m2 0h1m2 0h1m4 0h2m1 0h1m3 0h1m1 0h5m2 0h1m1 0h1m2 0h3m3 0h2m1 0h1M2 68.5h7m1 0h1m1 0h1m1 0h1m4 0h2m2 0h1m1 0h2m1 0h1m1 0h2m1 0h4m1 0h1m1 0h1m5 0h1m1 0h1m1 0h4m3 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h1M2 69.5h1m5 0h1m6 0h3m1 0h1m2 0h2m2 0h1m3 0h1m1 0h5m5 0h2m2 0h1m3 0h1m1 0h1m3 0h3m2 0h1m1 0h2m1 0h1m3 0h1M2 70.5h1m1 0h3m1 0h1m1 0h3m2 0h2m2 0h3m1 0h2m1 0h5m6 0h3m1 0h1m3 0h7m2 0h3m2 0h1m2 0h1m2 0h8m1 0h1M2 71.5h1m1 0h3m1 0h1m1 0h3m1 0h2m7 0h1m1 0h2m1 0h2m1 0h5m6 0h7m1 0h1m3 0h2m3 0h1m6 0h3m1 0h1m1 0h1m1 0h1M2 72.5h1m1 0h3m1 0h1m1 0h4m2 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h2m3 0h3m1 0h2m2 0h2m3 0h5m4 0h1m1 0h1m2 0h1M2 73.5h1m5 0h1m1 0h2m2 0h2m1 0h2m1 0h1m2 0h5m1 0h4m4 0h1m3 0h4m1 0h4m4 0h1m1 0h2m1 0h2m4 0h2m1 0h1m5 0h1M2 74.5h7m1 0h1m1 0h3m2 0h1m3 0h3m2 0h3m2 0h1m1 0h1m4 0h4m1 0h1m6 0h4m1 0h2m1 0h1m3 0h1m4 0h4m1 0h3"/></svg>
+</div>
+            <div class="label-text">
+              <strong>C16</strong>
+              <span>JSON long</span>
+              <small>13.5 mm</small>
+            </div>
+          </div>
+          <div class="meta">Carré: 13.5 mm • Module: ~0.18 mm</div>
+        </div>
+      </div>
+      </section>
+    
+</body>
+</html>

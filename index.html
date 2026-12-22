@@ -28,6 +28,14 @@
           </div>
         </div>
         <div class="top-actions">
+          <button id="btn-row-mode" class="pill-btn" type="button" aria-pressed="false" title="Mode rangée : cumule les QR codes scannés sans expiration">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="7" width="4" height="10" rx="1" />
+              <rect x="10" y="7" width="4" height="10" rx="1" />
+              <rect x="17" y="7" width="4" height="10" rx="1" />
+            </svg>
+            <span>Rangée</span>
+          </button>
           <label class="icon-btn" title="Scanner une image" aria-label="Scanner une image">
             <input id="image-upload" type="file" accept="image/*" hidden />
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -92,6 +100,26 @@
         <div id="ar-card-body"></div>
       </aside>
 
+      <!-- Grille multi-QR quand plusieurs QR codes sont détectés ensemble -->
+      <section id="ar-multi-panel" class="ar-multi-panel" hidden aria-live="polite">
+        <div class="ar-multi-header">
+          <span id="ar-multi-count" class="source-badge">2 QR codes</span>
+          <div class="ar-card-controls">
+            <button id="btn-new-row" class="small-action-btn" type="button" title="Vider la grille pour scanner la rangée suivante">
+              Nouvelle rangée
+            </button>
+            <button id="btn-pin-multi" class="mini-icon-btn" type="button" title="Épingler la grille">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 17v5" />
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z" />
+              </svg>
+            </button>
+            <button id="btn-close-multi" class="mini-icon-btn" type="button" title="Fermer">✕</button>
+          </div>
+        </div>
+        <div id="ar-multi-grid" class="ar-multi-grid"></div>
+      </section>
+
       <!-- Tiroir d'historique pliable en bas de l'écran -->
       <section id="history-drawer" class="history-drawer" aria-expanded="false">
         <button id="history-toggle" class="history-handle" type="button" aria-controls="history-content">
@@ -137,6 +165,7 @@
               <button class="sample-chip" data-sample="cafe" type="button">☕ JSON complet (vignette + liens)</button>
               <button class="sample-chip" data-sample="museum" type="button">🏛️ Guide musée (textes + liens)</button>
               <button class="sample-chip" data-sample="url" type="button">🔗 URL classique</button>
+              <a class="sample-chip" href="./test-tableau.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">⚡ Tableau 2×13 modules</a>
             </div>
             <div class="preview-qr-box">
               <canvas id="generated-qr-canvas" width="220" height="220"></canvas>

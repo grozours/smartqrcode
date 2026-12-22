@@ -47,6 +47,26 @@ function normalizeItem(entry) {
   return null;
 }
 
+function extractRowFromUrl(url) {
+  try {
+    const parsed = new URL(url);
+    const param = parsed.searchParams.get('row') || parsed.searchParams.get('r');
+    if (!param) return '';
+    const cleaned = param.trim();
+    return /^\d+$/.test(cleaned) ? `Rangée ${cleaned}` : cleaned;
+  } catch {
+    return '';
+  }
+}
+
+function normalizeRow(value, fallbackUrl = null) {
+  if (value !== undefined && value !== null && String(value).trim() !== '') {
+    const cleaned = String(value).trim();
+    return /^\d+$/.test(cleaned) ? `Rangée ${cleaned}` : cleaned;
+  }
+  return fallbackUrl ? extractRowFromUrl(fallbackUrl) : '';
+}
+
 function normalizePayloadObject(obj, raw, sourceType = 'JSON') {
   const urlCandidate = obj.url || obj.link || obj.href || null;
   const url = urlCandidate && isValidUrl(String(urlCandidate)) ? String(urlCandidate).trim() : null;
@@ -66,6 +86,7 @@ function normalizePayloadObject(obj, raw, sourceType = 'JSON') {
         : [];
 
   const items = rawItems.map(normalizeItem).filter(Boolean);
+  const row = normalizeRow(obj.row ?? obj.rangee ?? obj.group, url);
 
   return {
     raw,
@@ -75,6 +96,7 @@ function normalizePayloadObject(obj, raw, sourceType = 'JSON') {
     url,
     domain,
     thumbnail,
+    row,
     items,
   };
 }
@@ -105,6 +127,7 @@ export function parseQrPayload(rawText) {
       url: raw,
       domain,
       thumbnail: null,
+      row: extractRowFromUrl(raw),
       items: [
         {
           label: 'Ouvrir le lien web',

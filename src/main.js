@@ -26,6 +26,14 @@ const arCardBody = document.getElementById('ar-card-body');
 const pinCardBtn = document.getElementById('btn-pin-card');
 const closeCardBtn = document.getElementById('btn-close-card');
 
+const arMultiPanel = document.getElementById('ar-multi-panel');
+const arMultiCount = document.getElementById('ar-multi-count');
+const arMultiGrid = document.getElementById('ar-multi-grid');
+const newRowBtn = document.getElementById('btn-new-row');
+const pinMultiBtn = document.getElementById('btn-pin-multi');
+const closeMultiBtn = document.getElementById('btn-close-multi');
+const rowModeBtn = document.getElementById('btn-row-mode');
+
 const historyDrawer = document.getElementById('history-drawer');
 const historyToggle = document.getElementById('history-toggle');
 const historyCount = document.getElementById('history-count');
@@ -66,13 +74,26 @@ let currentRaw = null;
 let currentPayload = null;
 let lastSeenAt = 0;
 let isPinned = false;
+let isMultiPinned = false;
+let rowMode = false;
 let expandedHistoryId = null;
+let activeDetections = new Map(); // raw -> { raw, payload, corners, lastSeenAt }
+let lastMultiRenderKey = '';
 
 function setStatus(text) {
   statusPill.textContent = text;
 }
 
+function hideMultiPanel() {
+  arMultiPanel.hidden = true;
+  arMultiPanel.classList.remove('pinned');
+  pinMultiBtn.classList.remove('active');
+  isMultiPinned = false;
+  lastMultiRenderKey = '';
+}
+
 function showArCard(payload, corners = null, { pinned = false } = {}) {
+  hideMultiPanel();
   currentRaw = payload.raw;
   currentPayload = payload;
   if (pinned) {
@@ -104,8 +125,196 @@ function hideArCard() {
   isPinned = false;
   currentRaw = null;
   currentPayload = null;
+  hideMultiPanel();
+  activeDetections.clear();
   arRenderer.clear();
   idleReticle.classList.remove('hidden');
+}
+
+function buildMultiCardElement(entry, indexNumber) {
+  const card = document.createElement('article');
+  card.className = 'ar-multi-card';
+
+  const head = document.createElement('div');
+  head.className = 'ar-multi-card-head';
+
+  const idxBadge = document.createElement('span');
+  idxBadge.className = 'ar-index-badge';
+  idxBadge.textContent = String(indexNumber);
+
+  const typeBadge = document.createElement('span');
+  typeBadge.className = 'source-badge';
+  typeBadge.textContent = entry.payload.sourceType || 'QR';
+
+  head.append(idxBadge, typeBadge);
+
+  const content = document.createElement('div');
+  content.innerHTML = buildPayloadContentHtml(entry.payload);
+  attachImageFallbacks(content);
+
+  card.append(head, content);
+  return card;
+}
+
+function renderMultiGrid(entries) {
+  arCard.hidden = true;
+  arCard.classList.remove('pinned');
+  pinCardBtn.classList.remove('active');
+  isPinned = false;
+  currentRaw = null;
+  currentPayload = null;
+
+  idleReticle.classList.add('hidden');
+  arMultiPanel.hidden = false;
+  arMultiCount.textContent = rowMode
+    ? `${entries.length} QR codes • Rangée`
+    : `${entries.length} QR codes`;
+
+  const hasRows = entries.some((e) => Boolean(e.payload.row));
+
+  // Évite de reconstruire le DOM à chaque frame si la liste et son contenu n'ont pas changé
+  const renderKey = entries
+    .map((e) => `${e.raw}|${e.payload.title}|${e.payload.row || ''}|${e.payload.thumbnail || ''}`)
+    .join(';;');
+
+  if (renderKey !== lastMultiRenderKey) {
+    lastMultiRenderKey = renderKey;
+    arMultiGrid.innerHTML = '';
+    arMultiGrid.classList.toggle('grouped', hasRows);
+
+    if (hasRows) {
+      const groups = new Map();
+      entries.forEach((entry, idx) => {
+        const groupName = entry.payload.row || 'Autres';
+        if (!groups.has(groupName)) groups.set(groupName, []);
+        groups.get(groupName).push({ entry, indexNumber: idx + 1 });
+      });
+
+      const sortedKeys = Array.from(groups.keys()).sort((a, b) => {
+        if (a === 'Autres') return 1;
+        if (b === 'Autres') return -1;
+        return a.localeCompare(b, 'fr', { numeric: true });
+      });
+
+      for (const groupName of sortedKeys) {
+        const section = document.createElement('div');
+        section.className = 'ar-row-section';
+
+        const heading = document.createElement('h3');
+        heading.className = 'ar-row-title';
+        const list = groups.get(groupName);
+        heading.textContent = `${groupName} (${list.length})`;
+
+        const grid = document.createElement('div');
+        grid.className = 'ar-row-grid';
+        for (const item of list) {
+          grid.appendChild(buildMultiCardElement(item.entry, item.indexNumber));
+        }
+
+        section.append(heading, grid);
+        arMultiGrid.appendChild(section);
+      }
+    } else {
+      entries.forEach((entry, idx) => {
+        arMultiGrid.appendChild(buildMultiCardElement(entry, idx + 1));
+      });
+    }
+  }
+
+  const polygonItems = entries
+    .map((entry, idx) => ({ corners: entry.corners, index: idx + 1 }))
+    .filter((item) => item.corners && item.corners.length === 4);
+
+  if (!isMultiPinned) {
+    arRenderer.drawPolygons(polygonItems);
+  }
+}
+
+function recordAndEnrich(rawText, onEnriched) {
+  const cached = enrichedCache.get(rawText);
+  const basePayload = cached || parseQrPayload(rawText);
+
+  if (!activeDetections.has(rawText)) {
+    const { history } = upsertHistoryItem(basePayload);
+    renderHistory(history);
+  }
+
+  if (!cached && basePayload.sourceType === 'URL') {
+    enrichedCache.set(rawText, basePayload);
+    enrichPayload(basePayload).then((enriched) => {
+      enrichedCache.set(rawText, enriched);
+      const { history: updatedHistory } = upsertHistoryItem(enriched);
+      renderHistory(updatedHistory);
+      if (onEnriched) onEnriched(enriched);
+    });
+  }
+
+  return basePayload;
+}
+
+function handleDetections(detections) {
+  const now = performance.now();
+  lastSeenAt = now;
+
+  // Si la grille ou la carte est épinglée, on ne modifie pas l'affichage automatiquement
+  if (isPinned || isMultiPinned) {
+    return;
+  }
+
+  for (const det of detections) {
+    if (!det?.raw) continue;
+    const isAlreadyActive = activeDetections.has(det.raw);
+    const payload = isAlreadyActive
+      ? activeDetections.get(det.raw).payload
+      : recordAndEnrich(det.raw, (enriched) => {
+          const existing = activeDetections.get(det.raw);
+          if (existing) {
+            existing.payload = enriched;
+          }
+          if (activeDetections.size === 1 && currentRaw === det.raw) {
+            showArCard(enriched, existing?.corners || det.corners, { pinned: isPinned });
+          } else if (activeDetections.size >= 2) {
+            renderMultiGrid(Array.from(activeDetections.values()));
+          }
+        });
+
+    activeDetections.set(det.raw, {
+      raw: det.raw,
+      payload: enrichedCache.get(det.raw) || payload,
+      corners: det.corners || null,
+      lastSeenAt: now,
+    });
+  }
+
+  // Retire les QR codes qui ne sont plus visibles depuis HOLD_MS (sauf en Mode Rangée)
+  if (!rowMode) {
+    for (const [raw, entry] of activeDetections.entries()) {
+      if (now - entry.lastSeenAt > HOLD_MS) {
+        activeDetections.delete(raw);
+      }
+    }
+  }
+
+  const entries = Array.from(activeDetections.values());
+  if (entries.length === 0) {
+    setStatus('Scan en cours...');
+    hideArCard();
+    return;
+  }
+
+  if (entries.length === 1) {
+    const [only] = entries;
+    setStatus('QR code détecté');
+    if (only.raw !== currentRaw || arCard.hidden) {
+      showArCard(only.payload, only.corners, { pinned: false });
+    } else if (only.corners) {
+      const anchor = arRenderer.positionCardNearCorners(only.corners);
+      arRenderer.drawPolygon(only.corners, anchor);
+    }
+  } else {
+    setStatus(`${entries.length} QR codes détectés`);
+    renderMultiGrid(entries);
+  }
 }
 
 async function handleDetectedRaw(rawText, corners = null, { forcePin = false } = {}) {
@@ -254,17 +463,20 @@ async function scanFrame() {
   if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0 && !detectingFrame) {
     detectingFrame = true;
     try {
-      let detectedData = null;
-      let screenCorners = null;
+      const found = [];
 
       if (barcodeDetector) {
         const codes = await barcodeDetector.detect(video);
-        if (codes && codes.length > 0 && codes[0].rawValue) {
-          detectedData = codes[0].rawValue;
-          const pts = codes[0].cornerPoints;
-          if (pts && pts.length === 4) {
-            screenCorners = pts.map((p) => arRenderer.mapVideoPointToScreen(p, video));
-          }
+        const seen = new Set();
+        for (const code of codes || []) {
+          if (!code?.rawValue || seen.has(code.rawValue)) continue;
+          seen.add(code.rawValue);
+          const pts = code.cornerPoints;
+          const corners =
+            pts && pts.length === 4
+              ? pts.map((p) => arRenderer.mapVideoPointToScreen(p, video))
+              : null;
+          found.push({ raw: code.rawValue, corners });
         }
       } else {
         // Repli jsQR à haute résolution (jusqu'à 1280px) pour lire les QR codes JSON denses
@@ -284,24 +496,40 @@ async function scanFrame() {
 
         if (code && code.data) {
           const inv = 1 / scale;
-          detectedData = code.data;
-          screenCorners = [
+          const corners = [
             code.location.topLeftCorner,
             code.location.topRightCorner,
             code.location.bottomRightCorner,
             code.location.bottomLeftCorner,
           ].map((p) => arRenderer.mapVideoPointToScreen({ x: p.x * inv, y: p.y * inv }, video));
+          found.push({ raw: code.data, corners });
         }
       }
 
-      if (detectedData) {
-        setStatus('QR code détecté');
-        handleDetectedRaw(detectedData, screenCorners);
-      } else if (!arCard.hidden && !isPinned && performance.now() - lastSeenAt > HOLD_MS) {
-        setStatus('Scan en cours...');
-        hideArCard();
-      } else if (arCard.hidden) {
-        arRenderer.clear();
+      if (found.length > 0) {
+        handleDetections(found);
+      } else if (!isPinned && !isMultiPinned && !rowMode) {
+        const now = performance.now();
+        for (const [raw, entry] of activeDetections.entries()) {
+          if (now - entry.lastSeenAt > HOLD_MS) {
+            activeDetections.delete(raw);
+          }
+        }
+
+        const remaining = Array.from(activeDetections.values());
+        if (remaining.length === 0) {
+          if (!arCard.hidden || !arMultiPanel.hidden) {
+            setStatus('Scan en cours...');
+            hideArCard();
+          } else {
+            arRenderer.clear();
+          }
+        } else if (remaining.length === 1) {
+          const [only] = remaining;
+          if (only.raw !== currentRaw || arCard.hidden) {
+            showArCard(only.payload, only.corners, { pinned: false });
+          }
+        }
       }
     } catch {
       // Ignore une erreur ponctuelle de frame et continue le scan
@@ -336,8 +564,8 @@ async function startCamera() {
     stream = await navigator.mediaDevices.getUserMedia({
       video: {
         facingMode: { ideal: 'environment' },
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
       },
       audio: false,
     });
@@ -408,6 +636,37 @@ pinCardBtn.addEventListener('click', () => {
 });
 
 closeCardBtn.addEventListener('click', () => {
+  hideArCard();
+  setStatus(stream ? 'Scan en cours...' : 'Prêt');
+});
+
+rowModeBtn.addEventListener('click', () => {
+  rowMode = !rowMode;
+  rowModeBtn.classList.toggle('active', rowMode);
+  rowModeBtn.setAttribute('aria-pressed', String(rowMode));
+  setStatus(rowMode ? 'Mode rangée actif' : stream ? 'Scan en cours...' : 'Prêt');
+  if (!arMultiPanel.hidden) {
+    const entries = Array.from(activeDetections.values());
+    arMultiCount.textContent = rowMode
+      ? `${entries.length} QR codes • Rangée`
+      : `${entries.length} QR codes`;
+  }
+});
+
+newRowBtn.addEventListener('click', () => {
+  activeDetections.clear();
+  hideArCard();
+  setStatus(rowMode ? 'Nouvelle rangée prête' : stream ? 'Scan en cours...' : 'Prêt');
+});
+
+pinMultiBtn.addEventListener('click', () => {
+  isMultiPinned = !isMultiPinned;
+  pinMultiBtn.classList.toggle('active', isMultiPinned);
+  arMultiPanel.classList.toggle('pinned', isMultiPinned);
+  if (isMultiPinned) arRenderer.clear();
+});
+
+closeMultiBtn.addEventListener('click', () => {
   hideArCard();
   setStatus(stream ? 'Scan en cours...' : 'Prêt');
 });

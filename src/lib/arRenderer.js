@@ -51,48 +51,74 @@ export class ArOverlayRenderer {
   }
 
   drawPolygon(corners, cardAnchor = null) {
+    this.drawPolygons([{ corners, cardAnchor, index: null }]);
+  }
+
+  /**
+   * Dessine simultanément les polygones AR autour d'un ou plusieurs QR codes,
+   * avec pastille numérotée optionnelle pour relier chaque QR code à sa carte.
+   */
+  drawPolygons(items) {
     this.resize();
     const ctx = this.ctx;
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-    if (!corners || corners.length !== 4) return;
+    if (!Array.isArray(items) || items.length === 0) return;
 
-    // Remplissage subtil
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(corners[0].x, corners[0].y);
-    for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#38bdf8';
-    ctx.shadowColor = 'rgba(56, 189, 248, 0.8)';
-    ctx.shadowBlur = 14;
-    ctx.stroke();
+    for (const item of items) {
+      const { corners, cardAnchor = null, index = null } = item || {};
+      if (!corners || corners.length !== 4) continue;
 
-    // Ligne d'attache vers la carte AR
-    if (cardAnchor) {
-      const centerX = corners.reduce((sum, p) => sum + p.x, 0) / 4;
-      const centerY = corners.reduce((sum, p) => sum + p.y, 0) / 4;
-      ctx.setLineDash([6, 5]);
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(129, 140, 248, 0.85)';
+      ctx.save();
       ctx.beginPath();
-      ctx.moveTo(centerX, centerY);
-      ctx.lineTo(cardAnchor.x, cardAnchor.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // Points sur les 4 coins
-    ctx.fillStyle = '#e0f2fe';
-    for (const corner of corners) {
-      ctx.beginPath();
-      ctx.arc(corner.x, corner.y, 5, 0, Math.PI * 2);
+      ctx.moveTo(corners[0].x, corners[0].y);
+      for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
       ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.8)';
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+
+      if (cardAnchor) {
+        const centerX = corners.reduce((sum, p) => sum + p.x, 0) / 4;
+        const centerY = corners.reduce((sum, p) => sum + p.y, 0) / 4;
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(129, 140, 248, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(cardAnchor.x, cardAnchor.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.fillStyle = '#e0f2fe';
+      for (const corner of corners) {
+        ctx.beginPath();
+        ctx.arc(corner.x, corner.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (index !== null && index !== undefined) {
+        const centerX = corners.reduce((sum, p) => sum + p.x, 0) / 4;
+        const centerY = corners.reduce((sum, p) => sum + p.y, 0) / 4;
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#06101f';
+        ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(index), centerX, centerY + 0.5);
+      }
+
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   /**
