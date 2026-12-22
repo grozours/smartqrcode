@@ -26,6 +26,8 @@ const arCardBody = document.getElementById('ar-card-body');
 const pinCardBtn = document.getElementById('btn-pin-card');
 const closeCardBtn = document.getElementById('btn-close-card');
 
+const arRowOverlays = document.getElementById('ar-row-overlays');
+
 const arMultiPanel = document.getElementById('ar-multi-panel');
 const arMultiCount = document.getElementById('ar-multi-count');
 const arMultiGrid = document.getElementById('ar-multi-grid');
@@ -78,10 +80,19 @@ let isMultiPinned = false;
 let rowMode = false;
 let expandedHistoryId = null;
 let activeDetections = new Map(); // raw -> { raw, payload, corners, lastSeenAt }
+let inlineVignetteNodes = new Map(); // raw -> HTMLElement
 let lastMultiRenderKey = '';
 
 function setStatus(text) {
   statusPill.textContent = text;
+}
+
+function hideInlineRowOverlays() {
+  arRowOverlays.hidden = true;
+  if (inlineVignetteNodes.size > 0) {
+    arRowOverlays.innerHTML = '';
+    inlineVignetteNodes.clear();
+  }
 }
 
 function hideMultiPanel() {
@@ -94,6 +105,7 @@ function hideMultiPanel() {
 
 function showArCard(payload, corners = null, { pinned = false } = {}) {
   hideMultiPanel();
+  hideInlineRowOverlays();
   currentRaw = payload.raw;
   currentPayload = payload;
   if (pinned) {
@@ -126,6 +138,7 @@ function hideArCard() {
   currentRaw = null;
   currentPayload = null;
   hideMultiPanel();
+  hideInlineRowOverlays();
   activeDetections.clear();
   arRenderer.clear();
   idleReticle.classList.remove('hidden');
@@ -226,7 +239,202 @@ function sortEntriesReadingOrder(entries) {
   return ordered;
 }
 
+function getQrBox(corners) {
+  if (!corners || corners.length !== 4) return null;
+  const xs = corners.map((p) => p.x);
+  const ys = corners.map((p) => p.y);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const width = Math.max(
+    Math.hypot(corners[1].x - corners[0].x, corners[1].y - corners[0].y),
+    Math.hypot(corners[2].x - corners[3].x, corners[2].y - corners[3].y),
+    maxX - minX
+  );
+  return { minX, maxX, minY, maxY, width, height: maxY - minY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
+}
+
+/**
+ * Regroupe les QR codes détectés par rangée physique (ou métadonnée row)
+ * et ne retourne QUE la rangée la plus proche du centre vertical de l'objectif,
+ * triée de gauche à droite.
+ */
+function pickClosestRowToCenter(entries) {
+  const withCorners = entries.filter((e) => e.corners && e.corners.length === 4);
+  if (withCorners.length === 0) return sortEntriesReadingOrder(entries);
+
+  const screenCenterY = window.innerHeight / 2;
+  const withMetrics = withCorners.map((entry) => ({ entry, box: getQrBox(entry.corners) }));
+
+  // Regroupe par proximité verticale (tolérant une légère inclinaison du téléphone)
+  const avgH =
+    withMetrics.reduce((sum, m) => sum + m.box.height, 0) / Math.max(1, withMetrics.length);
+  const rowTolerance = Math.max(24, avgH * 0.65);
+
+  const sortedByY = [...withMetrics].sort((a, b) => a.box.cy - b.box.cy);
+  const rows = [];
+  for (const item of sortedByY) {
+    const existing = rows.find((r) => Math.abs(r.avgY - item.box.cy) <= rowTolerance);
+    if (existing) {
+      existing.items.push(item);
+      existing.avgY =
+        existing.items.reduce((sum, i) => sum + i.box.cy, 0) / existing.items.length;
+    } else {
+      rows.push({ avgY: item.box.cy, items: [item] });
+    }
+  }
+
+  // Sélectionne la seule rangée la plus proche du centre de l'objectif
+  rows.sort((a, b) => Math.abs(a.avgY - screenCenterY) - Math.abs(b.avgY - screenCenterY));
+  const closest = rows[0];
+
+  // Trie de gauche à droite à l'intérieur de la rangée active
+  closest.items.sort((a, b) => a.box.cx - b.box.cx);
+  return closest.items.map((item) => item.entry);
+}
+
+function buildInlineVignetteElement(entry, indexNumber) {
+  const el = document.createElement('div');
+  el.className = 'ar-inline-vignette';
+  el.dataset.raw = entry.raw;
+  el.dataset.title = entry.payload.title || '';
+
+  const head = document.createElement('div');
+  head.className = 'ar-inline-head';
+
+  const idx = document.createElement('span');
+  idx.className = 'ar-inline-index';
+  idx.textContent = String(indexNumber);
+
+  const type = document.createElement('span');
+  type.className = 'ar-inline-type';
+  type.textContent = entry.payload.sourceType || 'QR';
+
+  head.append(idx, type);
+  el.appendChild(head);
+
+  const titleText = entry.payload.title || entry.payload.domain || 'QR';
+  if (entry.payload.url) {
+    const link = document.createElement('a');
+    link.className = 'ar-inline-title';
+    link.href = entry.payload.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = titleText;
+    el.appendChild(link);
+  } else {
+    const title = document.createElement('div');
+    title.className = 'ar-inline-title';
+    title.textContent = titleText;
+    el.appendChild(title);
+  }
+
+  const extraItems = Array.isArray(entry.payload.items)
+    ? entry.payload.items.filter((it) => it.url !== entry.payload.url).slice(0, 3)
+    : [];
+
+  if (extraItems.length > 0) {
+    const ul = document.createElement('ul');
+    ul.className = 'ar-inline-list';
+    for (const item of extraItems) {
+      const li = document.createElement('li');
+      li.className = 'ar-inline-item';
+      if (item.url) {
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = item.label;
+        li.appendChild(a);
+      } else {
+        li.textContent = item.label;
+      }
+      ul.appendChild(li);
+    }
+    el.appendChild(ul);
+  }
+
+  return el;
+}
+
+/**
+ * Affiche en RA une vignette alignée SOUS chaque QR code de la rangée active.
+ * Chaque vignette a exactement la largeur de son QR code (jamais plus large).
+ */
+function renderInlineRowVignettes(rowEntries) {
+  hideMultiPanel();
+  arCard.hidden = true;
+  arCard.classList.remove('pinned');
+  pinCardBtn.classList.remove('active');
+  isPinned = false;
+  currentRaw = null;
+  currentPayload = null;
+
+  idleReticle.classList.add('hidden');
+  arRowOverlays.hidden = false;
+
+  const activeRaws = new Set(rowEntries.map((e) => e.raw));
+  for (const [raw, node] of inlineVignetteNodes.entries()) {
+    if (!activeRaws.has(raw)) {
+      node.remove();
+      inlineVignetteNodes.delete(raw);
+    }
+  }
+
+  const sh = window.innerHeight;
+  const topSafe = 66;
+  const bottomSafe = 86;
+  const gap = 8;
+  const polygonItems = [];
+
+  rowEntries.forEach((entry, idx) => {
+    const indexNumber = idx + 1;
+    let el = inlineVignetteNodes.get(entry.raw);
+    if (!el || el.dataset.title !== (entry.payload.title || '')) {
+      const nextEl = buildInlineVignetteElement(entry, indexNumber);
+      if (el) {
+        el.replaceWith(nextEl);
+      } else {
+        arRowOverlays.appendChild(nextEl);
+      }
+      el = nextEl;
+      inlineVignetteNodes.set(entry.raw, el);
+    } else {
+      const idxNode = el.querySelector('.ar-inline-index');
+      if (idxNode) idxNode.textContent = String(indexNumber);
+    }
+
+    const box = getQrBox(entry.corners);
+    if (!box) return;
+
+    // Largeur strictement égale à celle du QR code (jamais plus large)
+    const width = Math.max(28, Math.floor(box.maxX - box.minX));
+    el.style.width = `${width}px`;
+
+    const cardH = el.offsetHeight || 58;
+    let y = Math.round(box.maxY + gap);
+    if (y + cardH > sh - bottomSafe && box.minY - cardH - gap >= topSafe) {
+      y = Math.round(box.minY - cardH - gap);
+    }
+    const x = Math.round(box.minX);
+    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+
+    polygonItems.push({
+      corners: entry.corners,
+      index: indexNumber,
+      cardAnchor: {
+        x: x + width / 2,
+        y: y >= box.maxY ? y : y + cardH,
+      },
+    });
+  });
+
+  arRenderer.drawPolygons(polygonItems);
+}
+
 function renderMultiGrid(entries) {
+  hideInlineRowOverlays();
   arCard.hidden = true;
   arCard.classList.remove('pinned');
   pinCardBtn.classList.remove('active');
@@ -343,10 +551,20 @@ function handleDetections(detections) {
           if (existing) {
             existing.payload = enriched;
           }
-          if (activeDetections.size === 1 && currentRaw === det.raw) {
-            showArCard(enriched, existing?.corners || det.corners, { pinned: isPinned });
-          } else if (activeDetections.size >= 2) {
-            renderMultiGrid(Array.from(activeDetections.values()));
+          const entriesNow = Array.from(activeDetections.values());
+          if (rowMode) {
+            if (entriesNow.length === 1 && currentRaw === det.raw) {
+              showArCard(enriched, existing?.corners || det.corners, { pinned: isPinned });
+            } else if (entriesNow.length >= 2) {
+              renderMultiGrid(entriesNow);
+            }
+          } else {
+            const closestRow = pickClosestRowToCenter(entriesNow);
+            if (closestRow.length === 1 && currentRaw === det.raw) {
+              showArCard(enriched, existing?.corners || det.corners, { pinned: isPinned });
+            } else if (closestRow.length >= 2) {
+              renderInlineRowVignettes(closestRow);
+            }
           }
         });
 
@@ -374,8 +592,29 @@ function handleDetections(detections) {
     return;
   }
 
-  if (entries.length === 1) {
-    const [only] = entries;
+  if (rowMode) {
+    if (entries.length === 1) {
+      const [only] = entries;
+      setStatus('QR code détecté');
+      if (only.raw !== currentRaw || arCard.hidden) {
+        showArCard(only.payload, only.corners, { pinned: false });
+      } else if (only.corners) {
+        const anchor = arRenderer.positionCardNearCorners(only.corners);
+        arRenderer.drawPolygon(only.corners, anchor);
+      }
+    } else {
+      setStatus(`${entries.length} QR codes • Rangée`);
+      renderMultiGrid(entries);
+    }
+    return;
+  }
+
+  // Mode RA normal : si plusieurs rangées sont détectées, n'affiche QUE la rangée
+  // la plus proche du centre de l'objectif, avec 1 vignette sous chaque QR code
+  // de largeur strictement inférieure ou égale à celle de son QR code.
+  const activeRow = pickClosestRowToCenter(entries);
+  if (activeRow.length === 1) {
+    const [only] = activeRow;
     setStatus('QR code détecté');
     if (only.raw !== currentRaw || arCard.hidden) {
       showArCard(only.payload, only.corners, { pinned: false });
@@ -384,8 +623,13 @@ function handleDetections(detections) {
       arRenderer.drawPolygon(only.corners, anchor);
     }
   } else {
-    setStatus(`${entries.length} QR codes détectés`);
-    renderMultiGrid(entries);
+    const allHaveCorners = activeRow.every((e) => e.corners && e.corners.length === 4);
+    setStatus(`${activeRow.length} QR codes sur la rangée`);
+    if (allHaveCorners) {
+      renderInlineRowVignettes(activeRow);
+    } else {
+      renderMultiGrid(activeRow);
+    }
   }
 }
 
