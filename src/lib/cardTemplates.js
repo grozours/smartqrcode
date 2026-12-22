@@ -22,7 +22,8 @@ export function buildPayloadContentHtml(payload) {
   const parts = [];
 
   if (payload.url || payload.thumbnail || payload.title) {
-    const mediaHtml = payload.thumbnail
+    const hasThumbnail = Boolean(payload.thumbnail);
+    const mediaHtml = hasThumbnail
       ? `<img src="${escapeHtml(payload.thumbnail)}" alt="${escapeHtml(payload.title)}" loading="lazy" />`
       : `<span class="thumb-media-fallback">${payload.url ? '🌐' : '📄'}</span>`;
 
@@ -35,7 +36,7 @@ export function buildPayloadContentHtml(payload) {
       : '';
 
     const inner = `
-      <div class="thumb-media">${mediaHtml}</div>
+      <div class="thumb-media${hasThumbnail ? '' : ' thumb-media--empty'}">${mediaHtml}</div>
       <div class="thumb-info">
         ${domainHtml}
         <h3 class="thumb-title">${escapeHtml(payload.title || 'Contenu QR')}</h3>
@@ -79,6 +80,7 @@ export function attachImageFallbacks(container) {
     img.addEventListener('error', () => {
       const parent = img.parentElement;
       if (parent) {
+        parent.classList.add('thumb-media--empty');
         parent.innerHTML = '<span class="thumb-media-fallback">🌐</span>';
       }
     });

@@ -430,27 +430,37 @@ body {
   max-height: 78px;
 }
 
+.ar-multi-card .thumb-media--empty {
+  display: none;
+}
+
+.ar-multi-card .thumb-card {
+  border-radius: 10px;
+}
+
 .ar-multi-card .thumb-info {
-  padding: 7px 8px;
+  padding: 6px 8px;
 }
 
 .ar-multi-card .thumb-title {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
+  margin-bottom: 2px;
 }
 
 .ar-multi-card .thumb-desc {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  -webkit-line-clamp: 1;
 }
 
 .ar-multi-card .ar-items {
-  margin-top: 6px;
-  gap: 4px;
+  margin-top: 5px;
+  gap: 3px;
 }
 
 .ar-multi-card .ar-item-text,
 .ar-multi-card .ar-item-link {
-  padding: 6px 8px;
-  font-size: 0.74rem;
+  padding: 5px 7px;
+  font-size: 0.72rem;
 }
 
 .ar-card-header {
