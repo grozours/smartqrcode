@@ -2,6 +2,10 @@
 
 Application mobile **WebAR / PWA** qui affiche en réalité augmentée, à côté d'un QR code, une **vignette web cliquable** ainsi qu'une **liste de textes et de liens**, avec un **historique pliable** enregistré en local.
 
+## Démo
+
+👉 [Ouvrir SmartQR AR](https://grozours.github.io/smartqrcode/)
+
 ## Captures
 
 | URL classique | JSON compacté (bas) | JSON compacté (haut) |
