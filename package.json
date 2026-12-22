@@ -1,0 +1,20 @@
+{
+  "name": "smartqrcode",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Application mobile WebAR / PWA pour afficher une vignette web et une liste de textes/liens en réalité augmentée à côté d'un QR code, avec historique pliable.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^1.2.0",
+    "vite": "^5.4.11"
+  }
+}

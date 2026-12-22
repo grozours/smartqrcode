@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>SmartQR AR</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Flux caméra plein écran -->
+      <video id="camera-video" playsinline muted autoplay></video>
+      <!-- Canvas de tracking / surlignage AR des 4 coins du QR code -->
+      <canvas id="ar-overlay-canvas"></canvas>
+
+      <!-- Barre supérieure discrète -->
+      <header class="top-bar">
+        <div class="brand">
+          <img src="./icon.svg" alt="" class="brand-icon" />
+          <div class="brand-text">
+            <strong>SmartQR AR</strong>
+            <span id="status-pill" class="status-pill">Initialisation...</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <label class="icon-btn" title="Scanner une image" aria-label="Scanner une image">
+            <input id="image-upload" type="file" accept="image/*" hidden />
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="M21 15l-5-5L5 21" />
+            </svg>
+          </label>
+          <button id="btn-test-modal" class="pill-btn" type="button" title="Générateur et QR codes de test">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" />
+            </svg>
+            <span>Tester</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Écran d'accueil / fallback si la caméra est refusée ou absente -->
+      <section id="camera-fallback" class="camera-fallback" hidden>
+        <div class="fallback-card">
+          <div class="fallback-icon">📷</div>
+          <h2>Caméra indisponible</h2>
+          <p id="camera-fallback-msg">
+            Autorisez l'accès à la caméra pour scanner un QR code en réalité augmentée,
+            ou testez avec une image ou les QR codes de démonstration.
+          </p>
+          <div class="fallback-actions">
+            <button id="btn-retry-camera" class="primary-btn" type="button">Réactiver la caméra</button>
+            <button id="btn-open-demo-fallback" class="secondary-btn" type="button">Essayer une démo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Viseur discret quand aucun QR code n'est détecté -->
+      <div id="idle-reticle" class="idle-reticle">
+        <div class="reticle-frame">
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+        </div>
+        <p class="reticle-hint">Visez un QR code</p>
+      </div>
+
+      <!-- Carte AR flottante ancrée à côté du QR code -->
+      <aside id="ar-card" class="ar-card" hidden aria-live="polite">
+        <div class="ar-card-header">
+          <span id="ar-card-badge" class="source-badge">QR</span>
+          <div class="ar-card-controls">
+            <button id="btn-pin-card" class="mini-icon-btn" type="button" title="Épingler la carte">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 17v5" />
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z" />
+              </svg>
+            </button>
+            <button id="btn-close-card" class="mini-icon-btn" type="button" title="Fermer">✕</button>
+          </div>
+        </div>
+        <div id="ar-card-body"></div>
+      </aside>
+
+      <!-- Tiroir d'historique pliable en bas de l'écran -->
+      <section id="history-drawer" class="history-drawer" aria-expanded="false">
+        <button id="history-toggle" class="history-handle" type="button" aria-controls="history-content">
+          <span class="handle-grip" aria-hidden="true"></span>
+          <span class="history-summary">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span>Historique</span>
+            <span id="history-count" class="count-badge">0</span>
+          </span>
+          <svg class="chevron-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 15l-6-6-6 6" />
+          </svg>
+        </button>
+
+        <div id="history-content" class="history-content">
+          <div class="history-toolbar">
+            <span class="history-toolbar-title">QR codes détectés</span>
+            <button id="btn-clear-history" class="text-danger-btn" type="button">Tout effacer</button>
+          </div>
+          <ul id="history-list" class="history-list"></ul>
+          <p id="history-empty" class="history-empty">
+            Aucun QR code scanné pour l'instant.
+          </p>
+        </div>
+      </section>
+
+      <!-- Modale Générateur & QR codes de test -->
+      <div id="test-modal" class="modal-backdrop" hidden>
+        <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="test-modal-title">
+          <div class="modal-header">
+            <h2 id="test-modal-title">Tester & Générer un SmartQR</h2>
+            <button id="btn-close-modal" class="mini-icon-btn" type="button" aria-label="Fermer">✕</button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-intro">
+              Choisissez un exemple pour simuler un scan AR immédiatement ou afficher son QR code à scanner avec votre téléphone.
+            </p>
+            <div class="sample-buttons">
+              <button class="sample-chip" data-sample="cafe" type="button">☕ JSON complet (vignette + liens)</button>
+              <button class="sample-chip" data-sample="museum" type="button">🏛️ Guide musée (textes + liens)</button>
+              <button class="sample-chip" data-sample="url" type="button">🔗 URL classique</button>
+            </div>
+            <div class="preview-qr-box">
+              <canvas id="generated-qr-canvas" width="220" height="220"></canvas>
+              <button id="btn-simulate-scan" class="primary-btn" type="button">Simuler ce scan en AR</button>
+            </div>
+            <label class="field-label" for="custom-payload">Contenu brut du QR code (JSON ou URL)</label>
+            <textarea id="custom-payload" rows="7" spellcheck="false"></textarea>
+            <p id="payload-status" class="payload-status"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

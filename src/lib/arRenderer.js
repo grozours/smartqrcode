@@ -1,0 +1,167 @@
+/**
+ * Gère le tracé du polygone AR autour du QR code détecté
+ * et le placement fluide (LERP) de la carte AR juste à côté du QR code.
+ */
+export class ArOverlayRenderer {
+  constructor(canvas, cardEl) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.cardEl = cardEl;
+    this.currentX = 24;
+    this.currentY = 90;
+    this.initialized = false;
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    if (this.canvas.width !== Math.round(width * dpr) || this.canvas.height !== Math.round(height * dpr)) {
+      this.canvas.width = Math.round(width * dpr);
+      this.canvas.height = Math.round(height * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  clear() {
+    this.resize();
+    this.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+
+  /**
+   * Convertit les coordonnées issues de la vidéo (object-fit: cover)
+   * vers les coordonnées réelles en pixels dans la fenêtre.
+   */
+  mapVideoPointToScreen(point, video) {
+    const vw = video.videoWidth || 1;
+    const vh = video.videoHeight || 1;
+    const sw = window.innerWidth;
+    const sh = window.innerHeight;
+
+    const scale = Math.max(sw / vw, sh / vh);
+    const renderedW = vw * scale;
+    const renderedH = vh * scale;
+    const offsetX = (renderedW - sw) / 2;
+    const offsetY = (renderedH - sh) / 2;
+
+    return {
+      x: point.x * scale - offsetX,
+      y: point.y * scale - offsetY,
+    };
+  }
+
+  drawPolygon(corners, cardAnchor = null) {
+    this.resize();
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    if (!corners || corners.length !== 4) return;
+
+    // Remplissage subtil
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(corners[0].x, corners[0].y);
+    for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.shadowColor = 'rgba(56, 189, 248, 0.8)';
+    ctx.shadowBlur = 14;
+    ctx.stroke();
+
+    // Ligne d'attache vers la carte AR
+    if (cardAnchor) {
+      const centerX = corners.reduce((sum, p) => sum + p.x, 0) / 4;
+      const centerY = corners.reduce((sum, p) => sum + p.y, 0) / 4;
+      ctx.setLineDash([6, 5]);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.85)';
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.lineTo(cardAnchor.x, cardAnchor.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Points sur les 4 coins
+    ctx.fillStyle = '#e0f2fe';
+    for (const corner of corners) {
+      ctx.beginPath();
+      ctx.arc(corner.x, corner.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Positionne la carte AR à côté du QR code en évitant de sortir de l'écran.
+   */
+  positionCardNearCorners(corners) {
+    if (!corners || corners.length !== 4) return null;
+
+    const sw = window.innerWidth;
+    const sh = window.innerHeight;
+    const margin = 14;
+    const gap = 16;
+    const topSafe = 74;
+    const bottomSafe = 92;
+
+    const cardRect = this.cardEl.getBoundingClientRect();
+    const cardW = cardRect.width || Math.min(sw * 0.86, 310);
+    const cardH = Math.min(cardRect.height || 260, sh * 0.62);
+
+    const minX = Math.min(...corners.map((p) => p.x));
+    const maxX = Math.max(...corners.map((p) => p.x));
+    const minY = Math.min(...corners.map((p) => p.y));
+    const maxY = Math.max(...corners.map((p) => p.y));
+
+    let targetX;
+    let targetY;
+
+    // Priorité : à droite du QR code, sinon à gauche, sinon en dessous, sinon au-dessus
+    if (sw - maxX - gap - margin >= cardW) {
+      targetX = maxX + gap;
+      targetY = minY;
+    } else if (minX - gap - margin >= cardW) {
+      targetX = minX - gap - cardW;
+      targetY = minY;
+    } else {
+      targetX = (minX + maxX) / 2 - cardW / 2;
+      if (sh - bottomSafe - maxY - gap >= cardH) {
+        targetY = maxY + gap;
+      } else {
+        targetY = minY - gap - cardH;
+      }
+    }
+
+    targetX = Math.max(margin, Math.min(sw - cardW - margin, targetX));
+    targetY = Math.max(topSafe, Math.min(sh - cardH - bottomSafe, targetY));
+
+    const smooth = this.initialized ? 0.24 : 1;
+    this.currentX += (targetX - this.currentX) * smooth;
+    this.currentY += (targetY - this.currentY) * smooth;
+    this.initialized = true;
+
+    this.cardEl.style.transform = `translate3d(${Math.round(this.currentX)}px, ${Math.round(this.currentY)}px, 0)`;
+
+    return {
+      x: this.currentX + (this.currentX > maxX ? 0 : cardW / 2),
+      y: this.currentY + Math.min(cardH / 2, 70),
+    };
+  }
+
+  centerCard() {
+    const sw = window.innerWidth;
+    const sh = window.innerHeight;
+    const cardW = this.cardEl.getBoundingClientRect().width || Math.min(sw * 0.86, 310);
+    const cardH = Math.min(this.cardEl.getBoundingClientRect().height || 260, sh * 0.62);
+    const x = Math.max(14, Math.round((sw - cardW) / 2));
+    const y = Math.max(82, Math.round((sh - cardH) / 2) - 18);
+    this.currentX = x;
+    this.currentY = y;
+    this.initialized = true;
+    this.cardEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  }
+}
