@@ -134,38 +134,50 @@ export class ArOverlayRenderer {
     const topSafe = 74;
     const bottomSafe = 92;
 
-    const cardRect = this.cardEl.getBoundingClientRect();
-    const cardW = cardRect.width || Math.min(sw * 0.86, 310);
-    const cardH = Math.min(cardRect.height || 260, sh * 0.62);
-
     const minX = Math.min(...corners.map((p) => p.x));
     const maxX = Math.max(...corners.map((p) => p.x));
     const minY = Math.min(...corners.map((p) => p.y));
     const maxY = Math.max(...corners.map((p) => p.y));
 
+    // Adapte la largeur de la carte AR à celle du QR code détecté (avec lissage LERP)
+    const qrWidth = Math.max(
+      Math.hypot(corners[1].x - corners[0].x, corners[1].y - corners[0].y),
+      Math.hypot(corners[2].x - corners[3].x, corners[2].y - corners[3].y),
+      maxX - minX
+    );
+    const targetW = Math.max(72, Math.min(sw - margin * 2, qrWidth));
+    const smooth = this.initialized ? 0.24 : 1;
+    this.currentW = this.initialized && this.currentW ? this.currentW + (targetW - this.currentW) * smooth : targetW;
+    const cardW = Math.round(this.currentW);
+    this.cardEl.style.width = `${cardW}px`;
+
+    const cardRect = this.cardEl.getBoundingClientRect();
+    const cardH = Math.min(cardRect.height || 220, sh * 0.62);
+
     let targetX;
     let targetY;
 
-    // Priorité : à droite du QR code, sinon à gauche, sinon en dessous, sinon au-dessus
-    if (sw - maxX - gap - margin >= cardW) {
+    // Priorité : alignée juste en dessous ou au-dessus (même largeur que le QR code), sinon à droite/gauche
+    if (sh - bottomSafe - maxY - gap >= cardH) {
+      targetX = minX;
+      targetY = maxY + gap;
+    } else if (minY - topSafe - gap >= cardH) {
+      targetX = minX;
+      targetY = minY - gap - cardH;
+    } else if (sw - maxX - gap - margin >= cardW) {
       targetX = maxX + gap;
       targetY = minY;
     } else if (minX - gap - margin >= cardW) {
       targetX = minX - gap - cardW;
       targetY = minY;
     } else {
-      targetX = (minX + maxX) / 2 - cardW / 2;
-      if (sh - bottomSafe - maxY - gap >= cardH) {
-        targetY = maxY + gap;
-      } else {
-        targetY = minY - gap - cardH;
-      }
+      targetX = minX;
+      targetY = maxY + gap;
     }
 
     targetX = Math.max(margin, Math.min(sw - cardW - margin, targetX));
     targetY = Math.max(topSafe, Math.min(sh - cardH - bottomSafe, targetY));
 
-    const smooth = this.initialized ? 0.24 : 1;
     this.currentX += (targetX - this.currentX) * smooth;
     this.currentY += (targetY - this.currentY) * smooth;
     this.initialized = true;
@@ -173,12 +185,14 @@ export class ArOverlayRenderer {
     this.cardEl.style.transform = `translate3d(${Math.round(this.currentX)}px, ${Math.round(this.currentY)}px, 0)`;
 
     return {
-      x: this.currentX + (this.currentX > maxX ? 0 : cardW / 2),
-      y: this.currentY + Math.min(cardH / 2, 70),
+      x: this.currentX + cardW / 2,
+      y: this.currentY >= maxY ? this.currentY : this.currentY + cardH,
     };
   }
 
   centerCard() {
+    this.cardEl.style.width = '';
+    this.currentW = null;
     const sw = window.innerWidth;
     const sh = window.innerHeight;
     const cardW = this.cardEl.getBoundingClientRect().width || Math.min(sw * 0.86, 310);

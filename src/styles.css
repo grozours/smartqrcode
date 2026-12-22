@@ -309,7 +309,8 @@ body {
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   transform-origin: top left;
-  will-change: transform;
+  will-change: transform, width;
+  overflow-wrap: anywhere;
   transition: opacity 0.2s ease, border-color 0.2s ease;
 }
 
