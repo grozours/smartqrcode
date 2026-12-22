@@ -18,25 +18,35 @@ const EXTERNAL_ICON = `
 /**
  * Construit le HTML de la vignette du lien web et de la liste des textes / liens.
  */
-export function buildPayloadContentHtml(payload) {
+export function buildPayloadContentHtml(payload, { compact = false } = {}) {
   const parts = [];
 
   if (payload.url || payload.thumbnail || payload.title) {
     const hasThumbnail = Boolean(payload.thumbnail);
-    const mediaHtml = hasThumbnail
-      ? `<img src="${escapeHtml(payload.thumbnail)}" alt="${escapeHtml(payload.title)}" loading="lazy" />`
-      : `<span class="thumb-media-fallback">${payload.url ? '🌐' : '📄'}</span>`;
+    const mediaHtml =
+      !compact || hasThumbnail
+        ? `<div class="thumb-media${hasThumbnail ? '' : ' thumb-media--empty'}">${
+            hasThumbnail
+              ? `<img src="${escapeHtml(payload.thumbnail)}" alt="${escapeHtml(payload.title)}" loading="lazy" />`
+              : `<span class="thumb-media-fallback">${payload.url ? '🌐' : '📄'}</span>`
+          }</div>`
+        : '';
 
-    const domainHtml = payload.domain
-      ? `<div class="thumb-domain">${escapeHtml(payload.domain)}</div>`
-      : '';
+    const domainHtml =
+      payload.domain && !(compact && payload.title === payload.domain)
+        ? `<div class="thumb-domain">${escapeHtml(payload.domain)}</div>`
+        : '';
 
-    const descHtml = payload.description
-      ? `<p class="thumb-desc">${escapeHtml(payload.description)}</p>`
+    const descText =
+      compact && payload.description && payload.description === payload.url
+        ? ''
+        : payload.description;
+    const descHtml = descText
+      ? `<p class="thumb-desc">${escapeHtml(descText)}</p>`
       : '';
 
     const inner = `
-      <div class="thumb-media${hasThumbnail ? '' : ' thumb-media--empty'}">${mediaHtml}</div>
+      ${mediaHtml}
       <div class="thumb-info">
         ${domainHtml}
         <h3 class="thumb-title">${escapeHtml(payload.title || 'Contenu QR')}</h3>

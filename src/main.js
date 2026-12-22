@@ -149,11 +149,16 @@ function buildMultiCardElement(entry, indexNumber) {
   head.append(idxBadge, typeBadge);
 
   const content = document.createElement('div');
-  content.innerHTML = buildPayloadContentHtml(entry.payload);
+  content.innerHTML = buildPayloadContentHtml(entry.payload, { compact: true });
   attachImageFallbacks(content);
 
   card.append(head, content);
   return card;
+}
+
+function getEntryCenterX(entry) {
+  if (!entry.corners || entry.corners.length !== 4) return Number.POSITIVE_INFINITY;
+  return entry.corners.reduce((sum, p) => sum + p.x, 0) / 4;
 }
 
 function renderMultiGrid(entries) {
@@ -164,17 +169,24 @@ function renderMultiGrid(entries) {
   currentRaw = null;
   currentPayload = null;
 
+  // Trie de gauche à droite selon la position du QR code sur la vidéo
+  const sortedEntries = [...entries].sort((a, b) => {
+    const dx = getEntryCenterX(a) - getEntryCenterX(b);
+    if (Number.isFinite(dx) && Math.abs(dx) > 12) return dx;
+    return a.raw.localeCompare(b.raw, 'fr', { numeric: true });
+  });
+
   idleReticle.classList.add('hidden');
   arMultiPanel.hidden = false;
   arMultiCount.textContent = rowMode
-    ? `${entries.length} QR codes • Rangée`
-    : `${entries.length} QR codes`;
+    ? `${sortedEntries.length} QR codes • Rangée`
+    : `${sortedEntries.length} QR codes`;
 
-  const hasRows = entries.some((e) => Boolean(e.payload.row));
+  const hasRows = sortedEntries.some((e) => Boolean(e.payload.row));
 
   // Évite de reconstruire le DOM à chaque frame si la liste et son contenu n'ont pas changé
-  const renderKey = entries
-    .map((e) => `${e.raw}|${e.payload.title}|${e.payload.row || ''}|${e.payload.thumbnail || ''}`)
+  const renderKey = sortedEntries
+    .map((e) => `${e.raw}|${e.payload.title}|${e.payload.row || ''}`)
     .join(';;');
 
   if (renderKey !== lastMultiRenderKey) {
@@ -184,7 +196,7 @@ function renderMultiGrid(entries) {
 
     if (hasRows) {
       const groups = new Map();
-      entries.forEach((entry, idx) => {
+      sortedEntries.forEach((entry, idx) => {
         const groupName = entry.payload.row || 'Autres';
         if (!groups.has(groupName)) groups.set(groupName, []);
         groups.get(groupName).push({ entry, indexNumber: idx + 1 });
@@ -215,13 +227,13 @@ function renderMultiGrid(entries) {
         arMultiGrid.appendChild(section);
       }
     } else {
-      entries.forEach((entry, idx) => {
+      sortedEntries.forEach((entry, idx) => {
         arMultiGrid.appendChild(buildMultiCardElement(entry, idx + 1));
       });
     }
   }
 
-  const polygonItems = entries
+  const polygonItems = sortedEntries
     .map((entry, idx) => ({ corners: entry.corners, index: idx + 1 }))
     .filter((item) => item.corners && item.corners.length === 4);
 

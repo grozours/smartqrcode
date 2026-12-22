@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smartqr-ar-v1';
+const CACHE_NAME = 'smartqr-ar-v2';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {

@@ -356,8 +356,8 @@ body {
   flex: 1;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 6px;
   align-content: start;
   padding-bottom: 4px;
 }
@@ -365,18 +365,18 @@ body {
 .ar-multi-grid.grouped {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .ar-row-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .ar-row-title {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -390,17 +390,17 @@ body {
 
 .ar-row-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 6px;
 }
 
 .ar-multi-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 9px;
-  border-radius: 14px;
-  background: rgba(2, 6, 23, 0.58);
+  gap: 5px;
+  padding: 6px;
+  border-radius: 11px;
+  background: rgba(2, 6, 23, 0.62);
   border: 1px solid rgba(148, 163, 184, 0.22);
 }
 
@@ -408,59 +408,67 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
 }
 
 .ar-index-badge {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
   color: #06101f;
   background: var(--accent);
 }
 
-.ar-multi-card .thumb-media {
-  aspect-ratio: 16 / 9;
-  max-height: 78px;
+.ar-multi-card .source-badge {
+  font-size: 0.58rem;
+  padding: 2px 5px;
 }
 
-.ar-multi-card .thumb-media--empty {
-  display: none;
+/* En vue multi-QR, jamais de bloc miniature/globe vide */
+.ar-multi-card .thumb-media {
+  display: none !important;
 }
 
 .ar-multi-card .thumb-card {
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .ar-multi-card .thumb-info {
-  padding: 6px 8px;
+  padding: 5px 6px;
+}
+
+.ar-multi-card .thumb-domain {
+  font-size: 0.6rem;
 }
 
 .ar-multi-card .thumb-title {
-  font-size: 0.8rem;
-  margin-bottom: 2px;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  margin-bottom: 1px;
+  word-break: break-word;
 }
 
 .ar-multi-card .thumb-desc {
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   -webkit-line-clamp: 1;
 }
 
 .ar-multi-card .ar-items {
-  margin-top: 5px;
+  margin-top: 4px;
   gap: 3px;
 }
 
 .ar-multi-card .ar-item-text,
 .ar-multi-card .ar-item-link {
-  padding: 5px 7px;
-  font-size: 0.72rem;
+  padding: 4px 6px;
+  font-size: 0.65rem;
+  border-radius: 7px;
 }
 
 .ar-card-header {
