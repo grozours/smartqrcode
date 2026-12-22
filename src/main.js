@@ -156,9 +156,74 @@ function buildMultiCardElement(entry, indexNumber) {
   return card;
 }
 
-function getEntryCenterX(entry) {
-  if (!entry.corners || entry.corners.length !== 4) return Number.POSITIVE_INFINITY;
-  return entry.corners.reduce((sum, p) => sum + p.x, 0) / 4;
+function getEntryMetrics(entry) {
+  if (!entry.corners || entry.corners.length !== 4) {
+    return { cx: Number.POSITIVE_INFINITY, cy: Number.POSITIVE_INFINITY, h: 0 };
+  }
+  const cx = entry.corners.reduce((sum, p) => sum + p.x, 0) / 4;
+  const cy = entry.corners.reduce((sum, p) => sum + p.y, 0) / 4;
+  const ys = entry.corners.map((p) => p.y);
+  const h = Math.max(...ys) - Math.min(...ys);
+  return { cx, cy, h };
+}
+
+/**
+ * Trie les QR codes dans l'ordre de lecture :
+ * rangée du haut → rangée du bas, et à l'intérieur de chaque rangée de gauche → droite.
+ */
+function sortEntriesReadingOrder(entries) {
+  const hasRows = entries.some((e) => Boolean(e.payload.row));
+  if (hasRows) {
+    return [...entries].sort((a, b) => {
+      const rowA = a.payload.row || '';
+      const rowB = b.payload.row || '';
+      if (rowA !== rowB) {
+        if (!rowA) return 1;
+        if (!rowB) return -1;
+        return rowA.localeCompare(rowB, 'fr', { numeric: true });
+      }
+      const ma = getEntryMetrics(a);
+      const mb = getEntryMetrics(b);
+      if (Number.isFinite(ma.cx) && Number.isFinite(mb.cx) && Math.abs(ma.cx - mb.cx) > 10) {
+        return ma.cx - mb.cx;
+      }
+      return a.raw.localeCompare(b.raw, 'fr', { numeric: true });
+    });
+  }
+
+  // Sans métadonnée de rangée, regroupe automatiquement par hauteur (cy) tolérant une légère inclinaison
+  const withMetrics = entries.map((entry) => ({ entry, ...getEntryMetrics(entry) }));
+  const finiteHeights = withMetrics.filter((m) => m.h > 0).map((m) => m.h);
+  const avgH = finiteHeights.length
+    ? finiteHeights.reduce((sum, h) => sum + h, 0) / finiteHeights.length
+    : 60;
+  const rowTolerance = Math.max(24, avgH * 0.65);
+
+  withMetrics.sort((a, b) => a.cy - b.cy);
+  const rows = [];
+  for (const item of withMetrics) {
+    const existingRow = rows.find((r) => Math.abs(r.avgY - item.cy) <= rowTolerance);
+    if (existingRow) {
+      existingRow.items.push(item);
+      existingRow.avgY =
+        existingRow.items.reduce((sum, i) => sum + i.cy, 0) / existingRow.items.length;
+    } else {
+      rows.push({ avgY: item.cy, items: [item] });
+    }
+  }
+
+  rows.sort((a, b) => a.avgY - b.avgY);
+  const ordered = [];
+  for (const row of rows) {
+    row.items.sort((a, b) => {
+      if (Number.isFinite(a.cx) && Number.isFinite(b.cx) && Math.abs(a.cx - b.cx) > 10) {
+        return a.cx - b.cx;
+      }
+      return a.entry.raw.localeCompare(b.entry.raw, 'fr', { numeric: true });
+    });
+    for (const item of row.items) ordered.push(item.entry);
+  }
+  return ordered;
 }
 
 function renderMultiGrid(entries) {
@@ -169,12 +234,7 @@ function renderMultiGrid(entries) {
   currentRaw = null;
   currentPayload = null;
 
-  // Trie de gauche à droite selon la position du QR code sur la vidéo
-  const sortedEntries = [...entries].sort((a, b) => {
-    const dx = getEntryCenterX(a) - getEntryCenterX(b);
-    if (Number.isFinite(dx) && Math.abs(dx) > 12) return dx;
-    return a.raw.localeCompare(b.raw, 'fr', { numeric: true });
-  });
+  const sortedEntries = sortEntriesReadingOrder(entries);
 
   idleReticle.classList.add('hidden');
   arMultiPanel.hidden = false;
